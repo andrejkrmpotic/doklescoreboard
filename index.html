@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dokle? Scoreboard</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#14191c;--card:#1f2629cc;--tx:#f2f2ee;--mut:#9aa6a3;--y:#f7c300;--ink:#111;--line:#ffffff22}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Overpass,"Segoe UI",system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#3a4a44 0,transparent 70%),var(--bg);color:var(--tx);min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:16px}
+.sign{background:var(--y);color:var(--ink);border:4px solid var(--y);outline:3px solid var(--ink);outline-offset:-9px;border-radius:12px;text-align:center;font-weight:800;font-size:clamp(34px,9vw,60px);padding:10px 18px;width:max-content;max-width:100%;margin:6px auto 4px;font-family:"Overpass Mono",Impact,"Arial Narrow",sans-serif;letter-spacing:1px}
+.sub{text-align:center;color:var(--y);font-family:ui-monospace,Menlo,monospace;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;backdrop-filter:blur(4px)}
+h2{margin:0 0 10px;font-size:17px;color:var(--y)}
+.tabs,.modes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+button,select,textarea,input{font:inherit;color:inherit}
+.tab{background:#ffffff14;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tab.on{background:var(--y);color:var(--ink);border-color:var(--y);font-weight:700}
+select,textarea,input{background:#0d1214;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace}
+.btn{background:var(--y);color:var(--ink);border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
+.btn.g{background:#ffffff1c;color:var(--tx)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:3px solid #fff;font-size:17px;position:relative;flex:none}
+.b.s{width:26px;height:26px;font-size:13px;border-width:2px}
+.lb{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.lb:last-child{border:0}
+.pos{width:28px;text-align:center;font-weight:800;color:var(--y);font-size:18px}
+.nm{flex:1;min-width:0}.nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small,.mut{color:var(--mut)}
+.val{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:18px;text-align:right}
+.chips{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.chip{font-size:11px;background:#ffffff14;border-radius:10px;padding:1px 6px}
+.grid{display:grid;grid-template-columns:repeat(4,auto);gap:3px;justify-content:start}
+.bar{height:8px;border-radius:4px;background:#ffffff18;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%}
+.rare{display:flex;gap:10px;align-items:center;padding:6px 0}
+.tag{display:inline-block;background:var(--y);color:var(--ink);border-radius:6px;padding:0 6px;font-size:11px;font-weight:800;margin-left:6px}
+.err{color:#ff8a80;margin-top:6px}.ok{color:#8fe28f;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+details summary{cursor:pointer;color:var(--y)}
+</style></head><body><main>
+<div class="sign">Dokle?</div>
+<div class="sub">Scoreboard · Vukovar → Dubrovnik</div>
+
+<div class="card" id="up" hidden><h2>Add a score</h2>
+<div class="row"><select id="pl" style="flex:1"></select><input id="dt" type="date" style="width:auto" title="Date the game was played"></div>
+<textarea id="tx" placeholder="Paste your Dokle? result here…" style="margin-top:8px"></textarea>
+<div id="pv" class="mut" style="margin:8px 0"></div>
+<button class="btn" id="go">Submit score</button><span id="msg"></span></div>
+
+<div class="card"><div class="row" style="justify-content:space-between">
+<div class="tabs" id="tabs"></div><select id="dsel" style="width:auto"></select></div>
+<div class="modes" id="modes"></div>
+<div id="lb"></div></div>
+
+<div class="two">
+<div class="card"><h2>🔥 Rarest answers</h2><div id="rr"></div></div>
+<div class="card"><h2>💎 Rare finds</h2><div id="rf"></div></div></div>
+
+<div class="card"><h2 id="dh">Day details</h2><div id="dd"></div></div>
+
+<details class="card" id="adm" hidden open><summary>Admin: players</summary>
+<div class="row"><input id="np" placeholder="New player name" style="flex:1"><button class="btn" id="ap">Add player</button></div>
+<div id="pls" style="margin-top:8px"></div></details>
+<p style="text-align:center"><a href="#" id="unlock" class="mut">🔒 Admin</a></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const A={"🚶":{n:"Pješice",km:12,c:"#8b6b4e"},"🚲":{n:"Bajs",km:30,c:"#e03040"},"🚆":{n:"HŽ",km:54,c:"#1f6fd0"},"🚌":{n:"Čazmatrans",km:84,c:"#f28a00"},"🚗":{n:"Rimac Robotaxi",km:120,c:"#1c8a4f"},"⚡":{n:"HT optika",km:150,c:"#e20074"},"🚁":{n:"Milanovićev helikopter",km:220,c:"#c8102e"},"🚧":{n:"Roadworks",km:0,c:"#f7c300"}};
+const KEYS=Object.keys(A);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let db,players=[],scores=[],owner=false,period="day",mode="km",selDay=null,ready=false;
+
+const badge=(k,s)=>`<span class="b${s?" s":""}" style="background:${A[k].c}33;border-color:${k=="🚧"?"#111":"#fff"};box-shadow:0 0 0 2px ${A[k].c}" title="${esc(A[k].n)}">${k}</span>`;
+
+function parse(t){
+  const m=t.match(/Dokle\?\s*#(\d+)\s*[·•.-]?\s*(\d+)\s*km/i);
+  if(!m)return{err:"Couldn't find the “Dokle? #N · X km” line."};
+  const c=t.match(/📍\s*(.+?)\s*(?:→|->)\s*(.+)/);
+  if(!c)return{err:"Couldn't find the 📍 route line."};
+  const p=t.match(/(\d+)\s*%/);
+  const tail=t.split(/\n/).slice(3).join(" ");
+  const ans=Array.from(tail).filter(ch=>A[ch]);
+  if(!ans.length)return{err:"Couldn't find the emoji answers."};
+  return{day:+m[1],km:+m[2],from:c[1].trim(),to:c[2].trim(),pct:p?+p[1]:null,ans};
+}
+$("tx").oninput=()=>{const t=$("tx").value.trim();if(!t){$("pv").textContent="";return}
+  const r=parse(t);$("pv").innerHTML=r.err?`<span class="err">${r.err}</span>`:`Day #${r.day} · <b>${r.km} km</b> → ${esc(r.to)} · ${r.ans.map(k=>badge(k,1)).join(" ")}`};
+
+// dates: calibrate day numbers to calendar from earliest submission
+function epoch(){if(!scores.length)return null;const e=[...scores].sort((a,b)=>a.ts-b.ts)[0];return Date.parse(e.sd+"T00:00:00Z")-e.day*864e5}
+function dateOf(day){const ep=epoch();return ep==null?null:new Date(ep+day*864e5)}
+const iso=d=>d.toISOString().slice(0,10);
+function weekKey(d){const x=new Date(d);x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return iso(x)}
+function inPeriod(s){
+  if(period=="all")return true;if(period=="day")return s.day==selDay;
+  const a=dateOf(selDay),b=dateOf(s.day);if(!a||!b)return s.day==selDay;
+  return period=="week"?weekKey(a)==weekKey(b):iso(a).slice(0,7)==iso(b).slice(0,7);
+}
+const pname=id=>(players.find(p=>p.id==id)||{name:"?"}).name;
+const valid=s=>players.some(p=>p.id==s.pid);
+
+function render(){
+  const days=[...new Set(scores.map(s=>s.day))].sort((a,b)=>b-a);
+  if(selDay==null||!days.includes(selDay))selDay=days[0]??null;
+  $("dsel").innerHTML=days.map(d=>`<option value="${d}"${d==selDay?" selected":""}>Day #${d}</option>`).join("");
+  $("dsel").style.display=days.length?"":"none";
+  $("tabs").innerHTML=[["day","Daily"],["week","Weekly"],["month","Monthly"],["all","All time"]].map(([k,l])=>`<button class="tab${k==period?" on":""}" data-p="${k}">${l}</button>`).join("");
+  $("modes").innerHTML=[["km","Total km"],["avg","Avg km/day"],["pts","Placement points"]].map(([k,l])=>`<button class="tab${k==mode?" on":""}" data-m="${k}">${l}</button>`).join("");
+  const ps=scores.filter(s=>valid(s)&&inPeriod(s));
+  // placement points per day
+  const pts={};
+  [...new Set(ps.map(s=>s.day))].forEach(d=>{const ds=ps.filter(s=>s.day==d).sort((a,b)=>b.km-a.km);
+    ds.forEach(s=>{const rank=ds.findIndex(x=>x.km==s.km)+1;pts[s.pid]=(pts[s.pid]||0)+ds.length-rank+1})});
+  const rows=players.map(p=>{const my=ps.filter(s=>s.pid==p.id);if(!my.length)return null;
+    const km=my.reduce((a,s)=>a+s.km,0),cnt={};my.forEach(s=>s.ans.forEach(k=>cnt[k]=(cnt[k]||0)+1));
+    const sc=mode=="km"?km:mode=="avg"?km/my.length:(pts[p.id]||0);
+    return{p,km,n:my.length,sc,cnt,last:my.sort((a,b)=>b.day-a.day)[0],streak:streak(p.id)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+  const unit=mode=="pts"?" pts":" km",medal=["🥇","🥈","🥉"];
+  $("lb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${r.streak>=3?`<span class="tag">🔥 ${r.streak}-day streak</span>`:""}</b>
+    <small>${r.n} day${r.n>1?"s":""} played · latest: ${esc(r.last.to)}${period=="day"&&r.last.pct!=null?` · farther than ${r.last.pct}%`:""}</small>
+    <div class="chips">${KEYS.filter(k=>r.cnt[k]).map(k=>`<span class="chip">${k} ${r.cnt[k]}</span>`).join("")}</div></div>
+    <div class="val">${Math.round(r.sc)}<small class="mut">${unit}</small></div></div>`).join(""):`<div class="mut">No scores yet for this period.</div>`;
+  // rarity
+  const tot={};let all=0;ps.forEach(s=>s.ans.forEach(k=>{tot[k]=(tot[k]||0)+1;all++}));
+  const rk=KEYS.filter(k=>k!="🚧").sort((a,b)=>(tot[a]||0)-(tot[b]||0)),mx=Math.max(1,...Object.values(tot));
+  $("rr").innerHTML=all?rk.map((k,i)=>`<div class="rare">${badge(k)}<div style="flex:1"><b>${A[k].n}</b>${i==0?'<span class="tag">RAREST</span>':""}<span class="mut"> · ${tot[k]||0}× (${Math.round((tot[k]||0)/all*100)}%)</span>
+    <div class="bar"><i style="width:${(tot[k]||0)/mx*100}%;background:${A[k].c}"></i></div></div></div>`).join("")+(tot["🚧"]?`<div class="rare">${badge("🚧")}<div><b>Roadworks</b><span class="mut"> · ${tot["🚧"]}× (didn't move)</span></div></div>`:""):`<div class="mut">Nothing yet.</div>`;
+  // rare finds: top 2 rarest answers actually used, who found them
+  const used=rk.filter(k=>tot[k]).slice(0,2);
+  $("rf").innerHTML=used.length?used.map(k=>{const by={};ps.forEach(s=>s.ans.forEach(a=>{if(a==k)by[s.pid]=(by[s.pid]||0)+1}));
+    return`<div class="rare">${badge(k)}<div><b>${A[k].n}</b><br>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<span class="chip">${esc(pname(id))} ×${n}</span>`).join(" ")}</div></div>`}).join(""):`<div class="mut">Nothing yet.</div>`;
+  // day details
+  const dd=scores.filter(s=>valid(s)&&s.day==selDay).sort((a,b)=>b.km-a.km);
+  const dt=dateOf(selDay);$("dh").textContent=selDay!=null?`Day #${selDay} details${dt?" · "+iso(dt):""}`:"Day details";
+  $("dd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb"><div class="pos">${i+1}</div><div class="nm"><b>${esc(pname(s.pid))}</b><small>${esc(s.from)} → ${esc(s.to)}${s.pct!=null?` · farther than ${s.pct}%`:""}</small></div>
+    <div class="grid">${s.ans.map(k=>badge(k,1)).join("")}</div><div class="val" style="min-width:80px">${s.km} km</div>${owner?`<a href="#" data-del="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">No entries.</div>`;
+  // players select/admin
+  const cur=$("pl").value;$("pl").innerHTML=`<option value="">Select your name…</option>`+players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");$("pl").value=cur;
+  $("pls").innerHTML=players.map(p=>`<span class="chip" style="font-size:13px;margin:2px">${esc(p.name)} <span class="mut">(since ${esc(p.joined)})</span> <a href="#" data-rm="${p.id}" style="color:#ff8a80">✕</a></span>`).join("");
+}
+function streak(pid){const ds=new Set(scores.filter(s=>s.pid==pid).map(s=>s.day));let d=Math.max(...ds),n=0;while(ds.has(d)){n++;d--}return n}
+
+document.addEventListener("click",async e=>{const t=e.target;
+  if(t.dataset.p){period=t.dataset.p;render()}
+  if(t.dataset.m){mode=t.dataset.m;render()}
+  if(t.dataset.rm){e.preventDefault();if(confirm("Remove player from the list? Their scores stay stored but are hidden.")){const{error}=await sb.rpc("remove_player",{p_pass:adminPw,p_id:t.dataset.rm});if(error)alert(error.message);else load()}}});
+$("dsel").onchange=e=>{selDay=+e.target.value;render()};
+
+const SUPABASE_URL="https://dcnyemjzzktulqdsqmfo.supabase.co",SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjbnllbWp6emt0dWxxZHNxbWZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzA1MjEsImV4cCI6MjExMTY0NjUyMX0.fA9xfUoq5hGV_7AFS5v3BbnlGjyaBBdMEyqn6AVNFdE";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+async function load(){
+  const[p,sc]=await Promise.all([sb.from("players").select("*").eq("active",true),sb.from("scores").select("*")]);
+  if(p.error||sc.error){$("lb").innerHTML=`<div class="err">Couldn't load data: ${esc((p.error||sc.error).message)}</div>`;return}
+  players=p.data.sort((a,b)=>a.name.localeCompare(b.name));
+  scores=sc.data.map(r=>({pid:r.player_id,day:r.day,km:r.km,from:r.from_city,to:r.to_city,pct:r.pct,ans:r.ans,sd:r.sd,ts:Date.parse(r.created_at)}));
+  render();
+}
+$("go").onclick=async()=>{
+  const m=$("msg");m.className="";m.textContent="";
+  const pid=$("pl").value;if(!pid){m.className="err";m.textContent=" Pick your name first.";return}
+  const r=parse($("tx").value);if(r.err){m.className="err";m.textContent=" "+r.err;return}
+  const{error}=await sb.rpc("submit_score",{p_pass:adminPw,p_player:pid,p_day:r.day,p_km:r.km,p_from:r.from,p_to:r.to,p_pct:r.pct,p_ans:r.ans,p_date:$("dt").value||zd()});
+  if(error){m.className="err";m.textContent=" "+error.message;return}
+  m.className="ok";m.textContent=" Saved! 🚗💨";$("tx").value="";$("pv").textContent="";load();
+};
+$("ap").onclick=async()=>{const n=$("np").value.trim();if(!n)return;
+  const{error}=await sb.rpc("add_player",{p_pass:adminPw,p_name:n});
+  if(error)alert(error.message);else{$("np").value="";load()}};
+let adminPw=null;
+const zd=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Zagreb"});
+$("dt").value=zd();
+$("unlock").onclick=async e=>{e.preventDefault();const pw=prompt("Admin password:");if(!pw)return;
+  const{data,error}=await sb.rpc("check_admin",{p_pass:pw});
+  if(error||!data){alert("Wrong password");return}
+  adminPw=pw;owner=true;$("up").hidden=false;$("adm").hidden=false;render()};
+document.addEventListener("click",async e=>{const d=e.target.dataset.del;if(!d)return;e.preventDefault();
+  if(!confirm("Delete this score?"))return;const[p,day]=d.split("|");
+  const{error}=await sb.rpc("delete_score",{p_pass:adminPw,p_player:p,p_day:+day});if(error)alert(error.message);else load()});
+render();load();setInterval(load,60000);
+</script></body></html>
