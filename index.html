@@ -38,9 +38,12 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace}
 .err{color:#ff8a80;margin-top:6px}.ok{color:#8fe28f;margin-top:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.two{grid-template-columns:1fr}}
 details summary{cursor:pointer;color:var(--y)}
+body.dub{--y:#7ccdea;--ink:#0a1020;--bg:#0f2038;background:linear-gradient(#27507a,#0f2038 40%,#091426)}
+body.dub .sign{font-family:"Courier New",monospace;border-radius:2px;box-shadow:6px 6px 0 #0a1020;letter-spacing:4px;outline-color:#0a1020}
 </style></head><body><main>
-<div class="sign">Dokle?</div>
-<div class="sub">Scoreboard · Vukovar → Dubrovnik</div>
+<div class="sign" id="st">Dokle?</div>
+<div class="sub" id="sub">Scoreboard · Vukovar → Dubrovnik</div>
+<div class="tabs" id="gs" style="justify-content:center"></div>
 
 <div class="card" id="up" hidden><h2>Add a score</h2>
 <div class="row"><select id="pl" style="flex:1"></select><input id="dt" type="date" style="width:auto" title="Date the game was played"></div>
@@ -48,6 +51,7 @@ details summary{cursor:pointer;color:var(--y)}
 <div id="pv" class="mut" style="margin:8px 0"></div>
 <button class="btn" id="go">Submit score</button><span id="msg"></span></div>
 
+<div id="gD">
 <div class="card"><div class="row" style="justify-content:space-between">
 <div class="tabs" id="tabs"></div><select id="dsel" style="width:auto"></select></div>
 <div class="modes" id="modes"></div>
@@ -59,6 +63,12 @@ details summary{cursor:pointer;color:var(--y)}
 
 <div class="card"><h2 id="dh">Day details</h2><div id="dd"></div></div>
 
+</div>
+<div id="gU" hidden>
+<div class="card"><div class="row" style="justify-content:space-between"><div class="tabs" id="dtabs"></div><select id="ddsel" style="width:auto"></select></div><div class="modes" id="dmodes"></div><div id="dlb"></div></div>
+<div class="two"><div class="card"><h2>🌊 Depth gauge</h2><div id="dg"></div></div><div class="card"><h2 id="ddh">Day details</h2><div id="ddd"></div></div></div>
+</div>
+<div id="gB" hidden><div class="card"><h2>🏅 Both games · placement points</h2><div class="tabs" id="btabs"></div><div id="blb"></div></div></div>
 <details class="card" id="adm" hidden open><summary>Admin: players</summary>
 <div class="row"><input id="np" placeholder="New player name" style="flex:1"><button class="btn" id="ap">Add player</button></div>
 <div id="pls" style="margin-top:8px"></div></details>
@@ -85,7 +95,7 @@ function parse(t){
   return{day:+m[1],km:+m[2],from:c[1].trim(),to:c[2].trim(),pct:p?+p[1]:null,ans};
 }
 $("tx").oninput=()=>{const t=$("tx").value.trim();if(!t){$("pv").textContent="";return}
-  const r=parse(t);$("pv").innerHTML=r.err?`<span class="err">${r.err}</span>`:`Day #${r.day} · <b>${r.km} km</b> → ${esc(r.to)} · ${r.ans.map(k=>badge(k,1)).join(" ")}`};
+  const r=/dublje/i.test(t)?parseD(t):parse(t);$("pv").innerHTML=r.err?`<span class="err">${r.err}</span>`:r.max?`Dublje #${r.day} · <b>${r.depth} / ${r.max} m</b>`:`Day #${r.day} · <b>${r.km} km</b> → ${esc(r.to)} · ${r.ans.map(k=>badge(k,1)).join(" ")}`};
 
 // dates: calibrate day numbers to calendar from earliest submission
 function epoch(){if(!scores.length)return null;const e=[...scores].sort((a,b)=>a.ts-b.ts)[0];return Date.parse(e.sd+"T00:00:00Z")-e.day*864e5}
@@ -150,15 +160,17 @@ $("dsel").onchange=e=>{selDay=+e.target.value;render()};
 const SUPABASE_URL="https://dcnyemjzzktulqdsqmfo.supabase.co",SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjbnllbWp6emt0dWxxZHNxbWZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzA1MjEsImV4cCI6MjExMTY0NjUyMX0.fA9xfUoq5hGV_7AFS5v3BbnlGjyaBBdMEyqn6AVNFdE";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 async function load(){
-  const[p,sc]=await Promise.all([sb.from("players").select("*").eq("active",true),sb.from("scores").select("*")]);
+  const[p,sc,ds]=await Promise.all([sb.from("players").select("*").eq("active",true),sb.from("scores").select("*"),sb.from("dublje_scores").select("*")]);
   if(p.error||sc.error){$("lb").innerHTML=`<div class="err">Couldn't load data: ${esc((p.error||sc.error).message)}</div>`;return}
   players=p.data.sort((a,b)=>a.name.localeCompare(b.name));
   scores=sc.data.map(r=>({pid:r.player_id,day:r.day,km:r.km,from:r.from_city,to:r.to_city,pct:r.pct,ans:r.ans,sd:r.sd,ts:Date.parse(r.created_at)}));
-  render();
+  dscores=(ds.data||[]).map(r=>({pid:r.player_id,day:r.day,depth:r.depth,max:r.max_depth,res:r.result,sd:r.sd}));
+  render();renderD();renderB();
 }
 $("go").onclick=async()=>{
   const m=$("msg");m.className="";m.textContent="";
   const pid=$("pl").value;if(!pid){m.className="err";m.textContent=" Pick your name first.";return}
+  if(/dublje/i.test($("tx").value))return goD(pid,m);
   const r=parse($("tx").value);if(r.err){m.className="err";m.textContent=" "+r.err;return}
   const{error}=await sb.rpc("submit_score",{p_pass:adminPw,p_player:pid,p_day:r.day,p_km:r.km,p_from:r.from,p_to:r.to,p_pct:r.pct,p_ans:r.ans,p_date:$("dt").value||zd()});
   if(error){m.className="err";m.textContent=" "+error.message;return}
@@ -173,9 +185,60 @@ $("dt").value=zd();
 $("unlock").onclick=async e=>{e.preventDefault();const pw=prompt("Admin password:");if(!pw)return;
   const{data,error}=await sb.rpc("check_admin",{p_pass:pw});
   if(error||!data){alert("Wrong password");return}
-  adminPw=pw;owner=true;$("up").hidden=false;$("adm").hidden=false;render()};
+  adminPw=pw;owner=true;$("up").hidden=false;$("adm").hidden=false;render();renderD()};
 document.addEventListener("click",async e=>{const d=e.target.dataset.del;if(!d)return;e.preventDefault();
   if(!confirm("Delete this score?"))return;const[p,day]=d.split("|");
   const{error}=await sb.rpc("delete_score",{p_pass:adminPw,p_player:p,p_day:+day});if(error)alert(error.message);else load()});
-render();load();setInterval(load,60000);
+let dscores=[],dper="day",dmode="depth",dsel=null,bper="week";
+const GM={D:["Dokle?","Scoreboard · Vukovar → Dubrovnik",""],U:["Dublje?","Scoreboard · Površina → Južnojadranska kotlina","dub"],B:["Scoreboard","Dokle + Dublje · combined",""]};
+function setGame(g){$("gD").hidden=g!="D";$("gU").hidden=g!="U";$("gB").hidden=g!="B";document.body.className=GM[g][2];$("st").textContent=GM[g][0];$("sub").textContent=GM[g][1];
+  $("gs").innerHTML=[["D","Dokle"],["U","Dublje"],["B","Both"]].map(([k,l])=>`<button class="tab${k==g?" on":""}" data-g="${k}">${l}</button>`).join("")}
+const tabsH=(cur,a)=>[["day","Daily"],["week","Weekly"],["month","Monthly"],["all","All time"]].map(([k,l])=>`<button class="tab${k==cur?" on":""}" data-${a}="${k}">${l}</button>`).join("");
+const dkey=d=>new Date(d+"T00:00:00Z");
+function filt(list,per,sel){if(per=="all")return list;if(per=="day")return list.filter(s=>s.day==sel);
+  const a=(list.find(s=>s.day==sel)||{}).sd;if(!a)return[];
+  return list.filter(s=>per=="week"?weekKey(dkey(s.sd))==weekKey(dkey(a)):s.sd.slice(0,7)==a.slice(0,7))}
+function placePts(ps,key){const o={};[...new Set(ps.map(s=>s.day))].forEach(d=>{const ds=ps.filter(s=>s.day==d).sort((a,b)=>b[key]-a[key]);
+  ds.forEach(s=>{const r=ds.findIndex(x=>x[key]==s[key])+1;o[s.pid]=(o[s.pid]||0)+ds.length-r+1})});return o}
+function parseD(t){const m=t.match(/DUBLJE\s*#(\d+)/i),d=t.match(/(\d+)\s*\/\s*(\d+)\s*m/i);
+  if(!m||!d)return{err:"Couldn't find the “DUBLJE #N” line or the “712 / 1233 m” depth."};
+  const h=t.match(/DUBLJE\s*#\d+\s*[·•.-]?\s*([^\n]*)/i);return{day:+m[1],depth:+d[1],max:+d[2],res:((h&&h[1])||"").trim()}}
+async function goD(pid,m){const r=parseD($("tx").value);if(r.err){m.className="err";m.textContent=" "+r.err;return}
+  const{error}=await sb.rpc("submit_dublje",{p_pass:adminPw,p_player:pid,p_day:r.day,p_depth:r.depth,p_max:r.max,p_result:r.res,p_date:$("dt").value||zd()});
+  if(error){m.className="err";m.textContent=" "+error.message;return}
+  m.className="ok";m.textContent=" Saved! 🤿";$("tx").value="";$("pv").textContent="";load()}
+function renderD(){
+  const L=dscores.filter(s=>players.some(p=>p.id==s.pid));
+  const days=[...new Set(L.map(s=>s.day))].sort((a,b)=>b-a);if(dsel==null||!days.includes(dsel))dsel=days[0]??null;
+  $("ddsel").innerHTML=days.map(d=>`<option value="${d}"${d==dsel?" selected":""}>Dublje #${d}</option>`).join("");
+  $("dtabs").innerHTML=tabsH(dper,"dp");
+  $("dmodes").innerHTML=[["depth","Total depth"],["avg","Avg depth/day"],["pts","Placement points"]].map(([k,l])=>`<button class="tab${k==dmode?" on":""}" data-dm="${k}">${l}</button>`).join("");
+  const ps=filt(L,dper,dsel),pts=placePts(ps,"depth"),medal=["🥇","🥈","🥉"];
+  const rows=players.map(p=>{const my=ps.filter(s=>s.pid==p.id);if(!my.length)return null;const tot=my.reduce((a,s)=>a+s.depth,0);
+    return{p,n:my.length,best:Math.max(...my.map(s=>s.depth)),bot:my.filter(s=>s.depth>=s.max).length,sc:dmode=="depth"?tot:dmode=="avg"?tot/my.length:(pts[p.id]||0)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+  const mx=Math.max(1,...rows.map(r=>r.sc));
+  $("dlb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${r.bot?`<span class="tag">⚓ ${r.bot}× bottom</span>`:""}</b>
+    <small>${r.n} day${r.n>1?"s":""} played · best ${r.best} m</small><div class="bar"><i style="width:${r.sc/mx*100}%;background:linear-gradient(90deg,#7ccdea,#2a6fb0)"></i></div></div>
+    <div class="val">${Math.round(r.sc)}<small class="mut">${dmode=="pts"?" pts":" m"}</small></div></div>`).join(""):`<div class="mut">No scores yet for this period.</div>`;
+  const dd=L.filter(s=>s.day==dsel).sort((a,b)=>b.depth-a.depth),gx=Math.max(1,...dd.map(s=>s.max));
+  $("dg").innerHTML=dd.length?`<div style="position:relative;height:320px;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:linear-gradient(#7ccdea,#2a6fb0 40%,#0a1a33)">`+
+    [0,25,50,75,100].map(q=>`<span style="position:absolute;left:6px;top:${q}%;transform:translateY(${q==100?"-100%":"0"});font-size:11px;color:#fffa">${Math.round(gx*q/100)} m</span>`).join("")+
+    dd.map((s,i)=>`<div style="position:absolute;left:${24+(i%4)*19}%;top:${s.depth/gx*100}%;transform:translateY(-50%);font-size:12px;white-space:nowrap">🤿 ${esc(pname(s.pid))} <b>${s.depth}</b></div>`).join("")+`</div>`:`<div class="mut">No entries.</div>`;
+  $("ddh").textContent=dsel!=null?`Dublje #${dsel} details`:"Day details";
+  $("ddd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb"><div class="pos">${i+1}</div><div class="nm"><b>${esc(pname(s.pid))}</b><small>${esc(s.res||"")}</small></div><div class="val">${s.depth} / ${s.max} m</div>${owner?`<a href="#" data-ddel="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">No entries.</div>`;
+}
+function renderB(){
+  $("btabs").innerHTML=tabsH(bper,"bp");
+  const v=s=>players.some(p=>p.id==s.pid),A1=scores.filter(v),A2=dscores.filter(v),an=[...A1,...A2].map(s=>s.sd).sort().pop();
+  const f=l=>bper=="all"?l:!an?[]:l.filter(s=>bper=="day"?s.sd==an:bper=="week"?weekKey(dkey(s.sd))==weekKey(dkey(an)):s.sd.slice(0,7)==an.slice(0,7));
+  const p1=placePts(f(A1),"km"),p2=placePts(f(A2),"depth"),medal=["🥇","🥈","🥉"];
+  const rows=players.map(p=>({p,a:p1[p.id]||0,b:p2[p.id]||0})).filter(r=>r.a+r.b>0).sort((x,y)=>y.a+y.b-x.a-x.b);
+  $("blb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}</b><div class="chips"><span class="chip">🚗 Dokle ${r.a}</span><span class="chip">🤿 Dublje ${r.b}</span></div></div><div class="val">${r.a+r.b}<small class="mut"> pts</small></div></div>`).join(""):`<div class="mut">No scores yet for this period.</div>`;
+}
+document.addEventListener("click",async e=>{const t=e.target.dataset;
+  if(t.g)setGame(t.g);if(t.dp){dper=t.dp;renderD()}if(t.dm){dmode=t.dm;renderD()}if(t.bp){bper=t.bp;renderB()}
+  if(t.ddel){e.preventDefault();if(!confirm("Delete this score?"))return;const[p,d]=t.ddel.split("|");
+    const{error}=await sb.rpc("delete_dublje",{p_pass:adminPw,p_player:p,p_day:+d});if(error)alert(error.message);else load()}});
+$("ddsel").onchange=e=>{dsel=+e.target.value;renderD()};
+setGame("D");render();renderD();renderB();load();setInterval(load,60000);
 </script></body></html>
