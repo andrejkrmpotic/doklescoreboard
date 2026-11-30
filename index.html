@@ -68,7 +68,18 @@ body.dub .sign{font-family:"Courier New",monospace;border-radius:2px;box-shadow:
 <div class="card"><div class="row" style="justify-content:space-between"><div class="tabs" id="dtabs"></div><select id="ddsel" style="width:auto"></select></div><div class="modes" id="dmodes"></div><div id="dlb"></div></div>
 <div class="two"><div class="card"><h2>🌊 Depth gauge</h2><div id="dg"></div></div><div class="card"><h2 id="ddh">Day details</h2><div id="ddd"></div></div></div>
 </div>
-<div id="gB" hidden><div class="card"><h2>🏅 Both games · placement points</h2><div class="tabs" id="btabs"></div><div id="blb"></div></div></div>
+<div id="gB" hidden><div class="card"><h2>🏅 Both games · placement points</h2><div class="tabs" id="btabs"></div><div id="blb"></div></div>
+<div class="card"><h2>👑 Trenutni prvaci</h2><div id="bch"></div></div>
+<div class="card"><h2>🏆 Vitrina trofeja</h2><div id="btr"></div><p class="mut" style="margin:8px 0 0;font-size:13px">Trofej se broji tek kad razdoblje završi: 🥇 dan · 🏆 tjedan · 👑 mjesec.</p></div>
+<div class="card"><h2>❓ Kako rade bodovi?</h2>
+<p style="margin:0 0 8px">Svaki dan se u svakoj igri igrači poredaju od najboljeg do najgoreg:</p>
+<p style="margin:0 0 8px">🥇 <b>Zadnje mjesto dobiva 1 bod, a svako mjesto iznad toga +1.</b> Pobjednik dobiva onoliko bodova koliko je igrača igralo taj dan.</p>
+<p class="mut" style="margin:0 0 8px">Primjer s 5 igrača: 1. mjesto = 5 bodova · 2. = 4 · 3. = 3 · 4. = 2 · 5. = 1</p>
+<p style="margin:0 0 4px">🚗 Dokle: više km je bolje. 🤿 Dublje: veća dubina je bolja.</p>
+<p style="margin:0 0 4px">➕ Bodovi iz Dokle i Dublje se zbrajaju.</p>
+<p style="margin:0 0 4px">🤝 Isti rezultat = isti bodovi.</p>
+<p style="margin:0 0 8px">😴 Ako taj dan nisi igrao/la = 0 bodova.</p>
+<p style="margin:0"><b>Nagrade:</b> tko ima najviše bodova u razdoblju postaje prvak: 🥇 dana, 🏆 tjedna, 👑 mjeseca ili 💎 svih vremena. Bodovi su zbroj Dokle i Dublje.</p></div></div>
 <details class="card" id="adm" hidden open><summary>Admin: players</summary>
 <div class="row"><input id="np" placeholder="New player name" style="flex:1"><button class="btn" id="ap">Add player</button></div>
 <div id="pls" style="margin-top:8px"></div></details>
@@ -227,13 +238,29 @@ function renderD(){
   $("ddh").textContent=dsel!=null?`Dublje #${dsel} details`:"Day details";
   $("ddd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb"><div class="pos">${i+1}</div><div class="nm"><b>${esc(pname(s.pid))}</b><small>${esc(s.res||"")}</small></div><div class="val">${s.depth} / ${s.max} m</div>${owner?`<a href="#" data-ddel="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">No entries.</div>`;
 }
+const comb=(l1,l2)=>{const a=placePts(l1,"km"),b=placePts(l2,"depth"),o={};for(const k in a)o[k]=(o[k]||0)+a[k];for(const k in b)o[k]=(o[k]||0)+b[k];return o};
+const topP=o=>{const m=Math.max(0,...Object.values(o));return m?{ids:Object.keys(o).filter(k=>o[k]==m),m}:null};
+const wk=d=>weekKey(dkey(d)),TC={"🥇":"#f7c300","🏆":"#f28a00","👑":"#a855f7","💎":"#22d3ee"};
+const trophy=ic=>`<span class="b" style="background:${TC[ic]}33;box-shadow:0 0 0 2px ${TC[ic]}">${ic}</span>`;
+function wins(A1,A2,kf,done){const ks=[...new Set([...A1,...A2].map(s=>kf(s.sd)))].filter(done),w={};
+  ks.forEach(k=>{const t=topP(comb(A1.filter(s=>kf(s.sd)==k),A2.filter(s=>kf(s.sd)==k)));if(t)t.ids.forEach(id=>w[id]=(w[id]||0)+1)});return w}
+let curTags={};
+const tg=id=>(curTags[id]||[]).map(ic=>`<span class="tag" title="Prvak">${ic}</span>`).join("");
 function renderB(){
   $("btabs").innerHTML=tabsH(bper,"bp");
   const v=s=>players.some(p=>p.id==s.pid),A1=scores.filter(v),A2=dscores.filter(v),an=[...A1,...A2].map(s=>s.sd).sort().pop();
   const f=l=>bper=="all"?l:!an?[]:l.filter(s=>bper=="day"?s.sd==an:bper=="week"?weekKey(dkey(s.sd))==weekKey(dkey(an)):s.sd.slice(0,7)==an.slice(0,7));
+  const today=zd(),lbl={"🥇":"Prvak dana","🏆":"Prvak tjedna","👑":"Prvak mjeseca","💎":"Prvak svih vremena"};
+  const cur=an?{"🥇":topP(comb(A1.filter(s=>s.sd==an),A2.filter(s=>s.sd==an))),"🏆":topP(comb(A1.filter(s=>wk(s.sd)==wk(an)),A2.filter(s=>wk(s.sd)==wk(an)))),
+    "👑":topP(comb(A1.filter(s=>s.sd.slice(0,7)==an.slice(0,7)),A2.filter(s=>s.sd.slice(0,7)==an.slice(0,7)))),"💎":topP(comb(A1,A2))}:{};
+  curTags={};Object.entries(cur).forEach(([ic,t])=>t&&t.ids.forEach(id=>(curTags[id]=curTags[id]||[]).push(ic)));
+  $("bch").innerHTML=an?Object.keys(lbl).map(ic=>{const t=cur[ic];return`<div class="rare">${trophy(ic)}<div><b>${lbl[ic]}</b><br>${t?esc(t.ids.map(pname).join(", "))+` <span class="mut">· ${t.m} bod.</span>`:`<span class="mut">—</span>`}</div></div>`}).join(""):`<div class="mut">Još nema rezultata.</div>`;
+  const wd=wins(A1,A2,k=>k,k=>k<today),ww=wins(A1,A2,k=>wk(k),k=>new Date(dkey(k).getTime()+6*864e5).toISOString().slice(0,10)<today),wm=wins(A1,A2,k=>k.slice(0,7),k=>k<today.slice(0,7));
+  const tr=players.map(p=>({p,d:wd[p.id]||0,w:ww[p.id]||0,m:wm[p.id]||0})).filter(r=>r.d+r.w+r.m).sort((a,b)=>(b.m*10+b.w*3+b.d)-(a.m*10+a.w*3+a.d));
+  $("btr").innerHTML=tr.length?tr.map(r=>`<div class="lb"><div class="nm"><b>${esc(r.p.name)}</b></div><div class="chips" style="font-size:15px;gap:6px"><span class="chip">🥇 ${r.d}</span><span class="chip">🏆 ${r.w}</span><span class="chip">👑 ${r.m}</span></div></div>`).join(""):`<div class="mut">Još nema završenih razdoblja.</div>`;
   const p1=placePts(f(A1),"km"),p2=placePts(f(A2),"depth"),medal=["🥇","🥈","🥉"];
   const rows=players.map(p=>({p,a:p1[p.id]||0,b:p2[p.id]||0})).filter(r=>r.a+r.b>0).sort((x,y)=>y.a+y.b-x.a-x.b);
-  $("blb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}</b><div class="chips"><span class="chip">🚗 Dokle ${r.a}</span><span class="chip">🤿 Dublje ${r.b}</span></div></div><div class="val">${r.a+r.b}<small class="mut"> pts</small></div></div>`).join(""):`<div class="mut">No scores yet for this period.</div>`;
+  $("blb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${tg(r.p.id)}</b><div class="chips"><span class="chip">🚗 Dokle ${r.a}</span><span class="chip">🤿 Dublje ${r.b}</span></div></div><div class="val">${r.a+r.b}<small class="mut"> pts</small></div></div>`).join(""):`<div class="mut">No scores yet for this period.</div>`;
 }
 document.addEventListener("click",async e=>{const t=e.target.dataset;
   if(t.g)setGame(t.g);if(t.dp){dper=t.dp;renderD()}if(t.dm){dmode=t.dm;renderD()}if(t.bp){bper=t.bp;renderB()}
