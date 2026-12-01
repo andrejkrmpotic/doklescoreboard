@@ -43,10 +43,20 @@ body.dub .sign{font-family:"Courier New",monospace;border-radius:2px;box-shadow:
 body.both{background:linear-gradient(135deg,#2a3a2f 0,#14191c 42%,#0f2038 58%,#27507a 100%)}
 .sign.two{display:flex;padding:0;background:none;border:4px solid #111;outline:3px solid #111;outline-offset:-9px;overflow:hidden;font-size:clamp(26px,7vw,48px)}
 .sign.two span{padding:10px 16px}.sign.two .a{background:#f7c300;color:#111}.sign.two .bb{background:#7ccdea;color:#0a1020;letter-spacing:3px}
+.pos{font-size:26px;width:42px}
+.lb.r0,.lb.r1,.lb.r2{border-radius:12px;padding:10px;margin:6px 0;border:1px solid}
+.lb.r0{background:linear-gradient(90deg,#f7c30030,#f7c30008);border-color:#f7c300;box-shadow:0 0 14px #f7c30040}
+.lb.r1{background:linear-gradient(90deg,#c0c8d230,#c0c8d208);border-color:#c0c8d2}
+.lb.r2{background:linear-gradient(90deg,#cd7f3230,#cd7f3208);border-color:#cd7f32}
+.lb.r0 .val{font-size:26px;color:#f7c300}.lb.r1 .val{font-size:22px}.lb.r2 .val{font-size:20px}.lb.r0 .nm b{font-size:18px}
+#bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#14191cf0;backdrop-filter:blur(8px);margin:0 -16px 8px;padding:8px 16px;border-bottom:1px solid var(--line)}
+#bar .tabs{display:flex;gap:6px;margin:0 0 6px}#bar .tab{flex:1;text-align:center;padding:9px 4px;font-size:15px}
+.nav{display:flex;align-items:center;gap:8px}.nav .tab{flex:none!important;width:56px;font-size:22px;padding:4px!important}
+#plab{flex:1;text-align:center;font-weight:800;font-size:17px}.tab:disabled{opacity:.25}
 </style></head><body><main>
 <div class="sign" id="st">Dokle?</div>
 <div class="sub" id="sub">Scoreboard · Vukovar → Dubrovnik</div>
-<div class="tabs" id="gs" style="justify-content:center"></div>
+<div id="bar"><div class="tabs" id="gs"></div><div class="tabs" id="ptabs"></div><div class="nav"><button class="tab" id="pbk">‹</button><div id="plab"></div><button class="tab" id="pnx">›</button></div></div>
 
 <div class="card" id="up" hidden><h2>Add a score</h2>
 <div class="row"><select id="pl" style="flex:1"></select><input id="dt" type="date" style="width:auto" title="Date the game was played"></div>
@@ -55,9 +65,7 @@ body.both{background:linear-gradient(135deg,#2a3a2f 0,#14191c 42%,#0f2038 58%,#2
 <button class="btn" id="go">Submit score</button><span id="msg"></span></div>
 
 <div id="gD">
-<div class="card"><div class="row" style="justify-content:space-between">
-<div class="tabs" id="tabs"></div><select id="dsel" style="width:auto"></select></div>
-<div class="modes" id="modes"></div>
+<div class="card"><div class="modes" id="modes"></div>
 <div id="lb"></div></div>
 
 <div class="two">
@@ -69,10 +77,10 @@ body.both{background:linear-gradient(135deg,#2a3a2f 0,#14191c 42%,#0f2038 58%,#2
 
 </div>
 <div id="gU" hidden>
-<div class="card"><div class="row" style="justify-content:space-between"><div class="tabs" id="dtabs"></div><select id="ddsel" style="width:auto"></select></div><div class="modes" id="dmodes"></div><div id="dlb"></div></div>
+<div class="card"><div class="modes" id="dmodes"></div><div id="dlb"></div></div>
 <div class="two"><div class="card"><h2>🌊 Depth gauge</h2><div id="dg"></div></div><div class="card"><h2 id="ddh">Day details</h2><div id="ddd"></div></div></div>
 </div>
-<div id="gB" hidden><div class="card"><h2>🏅 Both games · placement points</h2><div class="tabs" id="btabs"></div><div id="blb"></div></div>
+<div id="gB" hidden><div class="card"><h2>🏅 Both games · placement points</h2><div id="blb"></div></div>
 <div class="card"><h2>👑 Trenutni prvaci</h2><div id="bch"></div></div>
 <div class="card"><h2>🏆 Vitrina trofeja</h2><div id="btr"></div><p class="mut" style="margin:8px 0 0;font-size:13px">Trofej se broji tek kad razdoblje završi: 🥇 dan · 🏆 tjedan · 👑 mjesec.</p></div>
 <div class="card"><h2>❓ Kako rade bodovi?</h2>
@@ -86,7 +94,12 @@ body.both{background:linear-gradient(135deg,#2a3a2f 0,#14191c 42%,#0f2038 58%,#2
 <p style="margin:0"><b>Nagrade:</b> tko ima najviše bodova u razdoblju postaje prvak: 🥇 dana, 🏆 tjedna, 👑 mjeseca ili 💎 svih vremena. Bodovi su zbroj Dokle i Dublje.</p></div></div>
 <details class="card" id="adm" hidden open><summary>Admin: players</summary>
 <div class="row"><input id="np" placeholder="New player name" style="flex:1"><button class="btn" id="ap">Add player</button></div>
-<div id="pls" style="margin-top:8px"></div></details>
+<div id="pls" style="margin-top:8px"></div>
+<h2 style="margin:16px 0 8px">Manage scores</h2>
+<div class="row"><select id="mg" style="flex:1"><option value="D">Dokle</option><option value="U">Dublje</option></select><select id="mp" style="flex:1"></select></div>
+<div id="msl" style="max-height:320px;overflow:auto;margin-top:6px"></div>
+<div class="row" style="margin-top:10px"><input id="bf" type="date" style="flex:1"><button class="btn g" id="bfb">Delete all before date</button></div>
+</details>
 <p style="text-align:center"><a href="#" id="unlock" class="mut">🔒 Admin</a></p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -126,43 +139,29 @@ const pname=id=>(players.find(p=>p.id==id)||{name:"?"}).name;
 const valid=s=>players.some(p=>p.id==s.pid);
 
 function render(){
-  const days=[...new Set(scores.map(s=>s.day))].sort((a,b)=>b-a);
-  if(selDay==null||!days.includes(selDay))selDay=days[0]??null;
-  $("dsel").innerHTML=days.map(d=>`<option value="${d}"${d==selDay?" selected":""}>Day #${d}</option>`).join("");
-  $("dsel").style.display=days.length?"":"none";
-  $("tabs").innerHTML=[["day","Daily"],["week","Weekly"],["month","Monthly"],["all","All time"]].map(([k,l])=>`<button class="tab${k==period?" on":""}" data-p="${k}">${l}</button>`).join("");
   $("modes").innerHTML=[["km","Total km"],["avg","Avg km/day"],["pts","Placement points"]].map(([k,l])=>`<button class="tab${k==mode?" on":""}" data-m="${k}">${l}</button>`).join("");
-  const ps=scores.filter(s=>valid(s)&&inPeriod(s));
-  // placement points per day
-  const pts={};
-  [...new Set(ps.map(s=>s.day))].forEach(d=>{const ds=ps.filter(s=>s.day==d).sort((a,b)=>b.km-a.km);
-    ds.forEach(s=>{const rank=ds.findIndex(x=>x.km==s.km)+1;pts[s.pid]=(pts[s.pid]||0)+ds.length-rank+1})});
+  const L=scores.filter(valid),ps=L.filter(inP),pts=placePts(ps,"km"),medal=["🥇","🥈","🥉"];
   const rows=players.map(p=>{const my=ps.filter(s=>s.pid==p.id);if(!my.length)return null;
     const km=my.reduce((a,s)=>a+s.km,0),cnt={};my.forEach(s=>s.ans.forEach(k=>cnt[k]=(cnt[k]||0)+1));
-    const sc=mode=="km"?km:mode=="avg"?km/my.length:(pts[p.id]||0);
-    return{p,km,n:my.length,sc,cnt,last:my.sort((a,b)=>b.day-a.day)[0],streak:streak(p.id)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
-  const unit=mode=="pts"?" pts":" km",medal=["🥇","🥈","🥉"];
-  $("lb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${r.streak>=3?`<span class="tag">🔥 ${r.streak}-day streak</span>`:""}</b>
-    <small>${r.n} day${r.n>1?"s":""} played · latest: ${esc(r.last.to)}${period=="day"&&r.last.pct!=null?` · farther than ${r.last.pct}%`:""}</small>
+    return{p,km,n:my.length,cnt,last:[...my].sort((a,b)=>b.day-a.day)[0],streak:streak(p.id),sc:mode=="km"?km:mode=="avg"?km/my.length:(pts[p.id]||0)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
+  const unit=mode=="pts"?" pts":" km";
+  $("lb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${r.streak>=3?`<span class="tag">🔥 ${r.streak}-day streak</span>`:""}</b>
+    <small>${r.n} day${r.n>1?"s":""} played · latest: ${esc(r.last.to)}${per=="day"&&r.last.pct!=null?` · farther than ${r.last.pct}%`:""}</small>
     <div class="chips">${KEYS.filter(k=>r.cnt[k]).map(k=>`<span class="chip">${k} ${r.cnt[k]}</span>`).join("")}</div></div>
-    <div class="val">${Math.round(r.sc)}<small class="mut">${unit}</small></div></div>`).join(""):`<div class="mut">No scores yet for this period.</div>`;
-  // rarity
-  const tot={};let all=0;ps.forEach(s=>s.ans.forEach(k=>{tot[k]=(tot[k]||0)+1;all++}));
+    <div class="val">${Math.round(r.sc)}<small class="mut">${unit}</small></div></div>`).join(""):`<div class="mut">No scores for this period.</div>`;
+  const tot={};let n=0;ps.forEach(s=>s.ans.forEach(k=>{tot[k]=(tot[k]||0)+1;n++}));
   const rk=KEYS.filter(k=>k!="🚧").sort((a,b)=>(tot[a]||0)-(tot[b]||0)),mx=Math.max(1,...Object.values(tot));
-  $("rr").innerHTML=all?rk.map((k,i)=>`<div class="rare">${badge(k)}<div style="flex:1"><b>${A[k].n}</b>${i==0?'<span class="tag">RAREST</span>':""}<span class="mut"> · ${tot[k]||0}× (${Math.round((tot[k]||0)/all*100)}%)</span>
+  $("rr").innerHTML=n?rk.map((k,i)=>`<div class="rare">${badge(k)}<div style="flex:1"><b>${A[k].n}</b>${i==0?'<span class="tag">RAREST</span>':""}<span class="mut"> · ${tot[k]||0}× (${Math.round((tot[k]||0)/n*100)}%)</span>
     <div class="bar"><i style="width:${(tot[k]||0)/mx*100}%;background:${A[k].c}"></i></div></div></div>`).join("")+(tot["🚧"]?`<div class="rare">${badge("🚧")}<div><b>Roadworks</b><span class="mut"> · ${tot["🚧"]}× (didn't move)</span></div></div>`:""):`<div class="mut">Nothing yet.</div>`;
-  // rare finds: top 2 rarest answers actually used, who found them
   const used=rk.filter(k=>tot[k]).slice(0,2);
   $("rf").innerHTML=used.length?used.map(k=>{const by={};ps.forEach(s=>s.ans.forEach(a=>{if(a==k)by[s.pid]=(by[s.pid]||0)+1}));
-    return`<div class="rare">${badge(k)}<div><b>${A[k].n}</b><br>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<span class="chip">${esc(pname(id))} ×${n}</span>`).join(" ")}</div></div>`}).join(""):`<div class="mut">Nothing yet.</div>`;
-  // day details
-  const dd=scores.filter(s=>valid(s)&&s.day==selDay).sort((a,b)=>b.km-a.km);
-  const dt=dateOf(selDay);$("dh").textContent=selDay!=null?`Day #${selDay} details${dt?" · "+iso(dt):""}`:"Day details";
-  $("dd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb"><div class="pos">${i+1}</div><div class="nm"><b>${esc(pname(s.pid))}</b><small>${esc(s.from)} → ${esc(s.to)}${s.pct!=null?` · farther than ${s.pct}%`:""}</small></div>
+    return`<div class="rare">${badge(k)}<div><b>${A[k].n}</b><br>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`<span class="chip">${esc(pname(id))} ×${c}</span>`).join(" ")}</div></div>`}).join(""):`<div class="mut">Nothing yet.</div>`;
+  const dd=lastDay(L).sort((a,b)=>b.km-a.km);
+  $("dh").textContent=dd.length?"Day details · "+fmt(dd[0].sd,{weekday:"short",day:"numeric",month:"short"}):"Day details";
+  $("dd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(pname(s.pid))}</b><small>${esc(s.from)} → ${esc(s.to)}${s.pct!=null?` · farther than ${s.pct}%`:""}</small></div>
     <div class="grid">${s.ans.map(k=>badge(k,1)).join("")}</div><div class="val" style="min-width:80px">${s.km} km</div>${owner?`<a href="#" data-del="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">No entries.</div>`;
   renderMap();
-  // players select/admin
-  const cur=$("pl").value;$("pl").innerHTML=`<option value="">Select your name…</option>`+players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");$("pl").value=cur;
+  const cur=$("pl").value;$("pl").innerHTML=`<option value="">Select player…</option>`+players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");$("pl").value=cur;
   $("pls").innerHTML=players.map(p=>`<span class="chip" style="font-size:13px;margin:2px">${esc(p.name)} <span class="mut">(since ${esc(p.joined)})</span> <a href="#" data-rm="${p.id}" style="color:#ff8a80">✕</a></span>`).join("");
 }
 function streak(pid){const ds=new Set(scores.filter(s=>s.pid==pid).map(s=>s.day));let d=Math.max(...ds),n=0;while(ds.has(d)){n++;d--}return n}
@@ -171,7 +170,6 @@ document.addEventListener("click",async e=>{const t=e.target;
   if(t.dataset.p){period=t.dataset.p;render()}
   if(t.dataset.m){mode=t.dataset.m;render()}
   if(t.dataset.rm){e.preventDefault();if(confirm("Remove player from the list? Their scores stay stored but are hidden.")){const{error}=await sb.rpc("remove_player",{p_pass:adminPw,p_id:t.dataset.rm});if(error)alert(error.message);else load()}}});
-$("dsel").onchange=e=>{selDay=+e.target.value;render()};
 
 const SUPABASE_URL="https://dcnyemjzzktulqdsqmfo.supabase.co",SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjbnllbWp6emt0dWxxZHNxbWZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzA1MjEsImV4cCI6MjExMTY0NjUyMX0.fA9xfUoq5hGV_7AFS5v3BbnlGjyaBBdMEyqn6AVNFdE";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -181,7 +179,7 @@ async function load(){
   players=p.data.sort((a,b)=>a.name.localeCompare(b.name));
   scores=sc.data.map(r=>({pid:r.player_id,day:r.day,km:r.km,from:r.from_city,to:r.to_city,pct:r.pct,ans:r.ans,sd:r.sd,ts:Date.parse(r.created_at)}));
   dscores=(ds.data||[]).map(r=>({pid:r.player_id,day:r.day,depth:r.depth,max:r.max_depth,res:r.result,sd:r.sd}));
-  render();renderD();renderB();
+  all();
 }
 $("go").onclick=async()=>{
   const m=$("msg");m.className="";m.textContent="";
@@ -201,7 +199,7 @@ $("dt").value=zd();
 $("unlock").onclick=async e=>{e.preventDefault();const pw=prompt("Admin password:");if(!pw)return;
   const{data,error}=await sb.rpc("check_admin",{p_pass:pw});
   if(error||!data){alert("Wrong password");return}
-  adminPw=pw;owner=true;$("up").hidden=false;$("adm").hidden=false;render();renderD()};
+  adminPw=pw;owner=true;$("up").hidden=false;$("adm").hidden=false;all()};
 document.addEventListener("click",async e=>{const d=e.target.dataset.del;if(!d)return;e.preventDefault();
   if(!confirm("Delete this score?"))return;const[p,day]=d.split("|");
   const{error}=await sb.rpc("delete_score",{p_pass:adminPw,p_player:p,p_day:+day});if(error)alert(error.message);else load()});
@@ -215,7 +213,7 @@ function along(f){const L=[0];for(let i=1;i<RT.length;i++)L.push(L[i-1]+Math.hyp
   for(let i=1;i<RT.length;i++)if(t<=L[i]){const u=(t-L[i-1])/((L[i]-L[i-1])||1);return[RT[i-1][0]+(RT[i][0]-RT[i-1][0])*u,RT[i-1][1]+(RT[i][1]-RT[i-1][1])*u]}
   return RT[RT.length-1]}
 function renderMap(){const el=$("dmap");if(!el)return;
-  const dd=scores.filter(s=>players.some(p=>p.id==s.pid)&&s.day==selDay).sort((a,b)=>b.km-a.km);
+  const dd=lastDay(scores.filter(valid)).sort((a,b)=>b.km-a.km);
   if(!dd.length){el.innerHTML='<div class="mut">No entries.</div>';return}
   const cols=["#f7c300","#e03040","#1f6fd0","#22c55e","#a855f7","#f28a00","#22d3ee","#ec4899"],seen={};
   const mk=dd.map((s,i)=>{const c=CT[norm(s.to)],p=c?PJ(c[0],c[1]):along(s.km/1200),k=Math.round(p[0]/8)+","+Math.round(p[1]/8),n=seen[k]=(seen[k]||0)+1;
@@ -225,6 +223,36 @@ function renderMap(){const el=$("dmap");if(!el)return;
     <text x="470" y="138" text-anchor="end" fill="#fff" font-size="12">Vukovar</text><text x="392" y="480" text-anchor="end" fill="#fff" font-size="12">Dubrovnik</text>`+
     mk.slice().reverse().map(m=>`<circle cx="${m.x}" cy="${m.y}" r="11" fill="${cols[m.i%8]}" stroke="#fff" stroke-width="2"/><text x="${m.x}" y="${m.y+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#111">${m.i+1}</text>`).join("")+`</svg>
     <div class="chips" style="margin-top:8px;gap:6px">`+mk.map(m=>`<span class="chip" style="font-size:13px"><span style="color:${cols[m.i%8]}">●</span> ${m.i+1}. ${esc(pname(m.s.pid))} · ${esc(m.s.to)} · ${m.s.km} km${m.ap?" ~":""}</span>`).join("")+`</div>`}
+let per="day",anc=null;
+const allSD=()=>[...scores,...dscores].filter(valid).map(s=>s.sd);
+const lastSD=()=>allSD().sort().pop()||zd(),firstSD=()=>allSD().sort()[0]||zd();
+const A_=()=>anc||lastSD();
+const pk=d=>per=="week"?wk(d):per=="month"?d.slice(0,7):d;
+function inP(s){if(per=="all")return true;return pk(s.sd)==pk(A_())}
+function lastDay(l){const f=l.filter(inP),m=f.map(s=>s.sd).sort().pop();return f.filter(s=>s.sd==m)}
+const fmt=(d,o)=>dkey(d).toLocaleDateString("en-GB",{timeZone:"UTC",...o});
+function plabel(){const a=A_();if(per=="day")return fmt(a,{weekday:"short",day:"numeric",month:"short"});
+  if(per=="week"){const m=wk(a),e=new Date(dkey(m).getTime()+6*864e5).toISOString().slice(0,10);return fmt(m,{day:"numeric",month:"short"})+" – "+fmt(e,{day:"numeric",month:"short"})}
+  if(per=="month")return fmt(a,{month:"long",year:"numeric"});return"All time"}
+function shift(dir){const a=A_();if(per=="all")return;
+  if(per=="day"){const ds=[...new Set(allSD())].sort(),n=dir<0?[...ds].reverse().find(x=>x<a):ds.find(x=>x>a);if(n)anc=n}
+  else if(per=="week")anc=new Date(dkey(a).getTime()+dir*7*864e5).toISOString().slice(0,10);
+  else{const d=dkey(a);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+dir);anc=d.toISOString().slice(0,10)}
+  all()}
+function renderNav(){
+  $("ptabs").innerHTML=[["day","Day"],["week","Week"],["month","Month"],["all","All time"]].map(([k,l])=>`<button class="tab${k==per?" on":""}" data-per="${k}">${l}</button>`).join("");
+  $("plab").textContent=plabel();const a=A_();
+  $("pbk").disabled=per=="all"||pk(a)<=pk(firstSD());$("pnx").disabled=per=="all"||pk(a)>=pk(lastSD())}
+$("pbk").onclick=()=>shift(-1);$("pnx").onclick=()=>shift(1);
+function renderM(){if(!owner)return;const mp=$("mp"),keep=mp.value;
+  mp.innerHTML=`<option value="">All players</option>`+players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");mp.value=keep;
+  const g=$("mg").value,L=(g=="D"?scores:dscores).filter(s=>!mp.value||s.pid==mp.value).sort((a,b)=>b.sd<a.sd?-1:b.sd>a.sd?1:b.day-a.day).slice(0,100);
+  $("msl").innerHTML=L.map(s=>`<div class="lb" style="padding:5px 0"><div class="nm"><b>${esc(pname(s.pid))}</b><small>${s.sd} · #${s.day}</small></div><div class="val" style="font-size:15px">${g=="D"?s.km+" km":s.depth+" m"}</div><a href="#" ${g=="D"?"data-del":"data-ddel"}="${s.pid}|${s.day}" style="color:#ff8a80;margin-left:10px">✕</a></div>`).join("")||`<div class="mut">No scores.</div>`}
+$("mg").onchange=renderM;$("mp").onchange=renderM;
+$("bfb").onclick=async()=>{const d=$("bf").value;if(!d){alert("Pick a date first");return}
+  if(!confirm("Delete ALL scores (both games) played before "+d+"? This can't be undone."))return;
+  const{data,error}=await sb.rpc("delete_before",{p_pass:adminPw,p_date:d});if(error)alert(error.message);else{alert("Deleted "+data+" scores");load()}};
+function all(){renderNav();render();renderD();renderB();renderM()}
 let dscores=[],dper="day",dmode="depth",dsel=null,bper="week";
 const GM={D:["Dokle?","Scoreboard · Vukovar → Dubrovnik",""],U:["Dublje?","Scoreboard · Površina → Južnojadranska kotlina","dub"],B:[`<span class="a">Dokle?</span><span class="bb">Dublje?</span>`,"Dokle + Dublje · combined","both"]};
 function setGame(g){$("gD").hidden=g!="D";$("gU").hidden=g!="U";$("gB").hidden=g!="B";document.body.className=GM[g][2];$("st").innerHTML=GM[g][0];$("st").classList.toggle("two",g=="B");$("sub").textContent=GM[g][1];
@@ -244,24 +272,21 @@ async function goD(pid,m){const r=parseD($("tx").value);if(r.err){m.className="e
   if(error){m.className="err";m.textContent=" "+error.message;return}
   m.className="ok";m.textContent=" Saved! 🤿";$("tx").value="";$("pv").textContent="";load()}
 function renderD(){
-  const L=dscores.filter(s=>players.some(p=>p.id==s.pid));
-  const days=[...new Set(L.map(s=>s.day))].sort((a,b)=>b-a);if(dsel==null||!days.includes(dsel))dsel=days[0]??null;
-  $("ddsel").innerHTML=days.map(d=>`<option value="${d}"${d==dsel?" selected":""}>Dublje #${d}</option>`).join("");
-  $("dtabs").innerHTML=tabsH(dper,"dp");
+  const L=dscores.filter(valid);
   $("dmodes").innerHTML=[["depth","Total depth"],["avg","Avg depth/day"],["pts","Placement points"]].map(([k,l])=>`<button class="tab${k==dmode?" on":""}" data-dm="${k}">${l}</button>`).join("");
-  const ps=filt(L,dper,dsel),pts=placePts(ps,"depth"),medal=["🥇","🥈","🥉"];
+  const ps=L.filter(inP),pts=placePts(ps,"depth"),medal=["🥇","🥈","🥉"];
   const rows=players.map(p=>{const my=ps.filter(s=>s.pid==p.id);if(!my.length)return null;const tot=my.reduce((a,s)=>a+s.depth,0);
     return{p,n:my.length,best:Math.max(...my.map(s=>s.depth)),bot:my.filter(s=>s.depth>=s.max).length,sc:dmode=="depth"?tot:dmode=="avg"?tot/my.length:(pts[p.id]||0)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
   const mx=Math.max(1,...rows.map(r=>r.sc));
-  $("dlb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${r.bot?`<span class="tag">⚓ ${r.bot}× bottom</span>`:""}</b>
+  $("dlb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${r.bot?`<span class="tag">⚓ ${r.bot}× bottom</span>`:""}</b>
     <small>${r.n} day${r.n>1?"s":""} played · best ${r.best} m</small><div class="bar"><i style="width:${r.sc/mx*100}%;background:linear-gradient(90deg,#7ccdea,#2a6fb0)"></i></div></div>
-    <div class="val">${Math.round(r.sc)}<small class="mut">${dmode=="pts"?" pts":" m"}</small></div></div>`).join(""):`<div class="mut">No scores yet for this period.</div>`;
-  const dd=L.filter(s=>s.day==dsel).sort((a,b)=>b.depth-a.depth),gx=Math.max(1,...dd.map(s=>s.max));
+    <div class="val">${Math.round(r.sc)}<small class="mut">${dmode=="pts"?" pts":" m"}</small></div></div>`).join(""):`<div class="mut">No scores for this period.</div>`;
+  const dd=lastDay(L).sort((a,b)=>b.depth-a.depth),gx=Math.max(1,...dd.map(s=>s.max));
   $("dg").innerHTML=dd.length?`<div style="position:relative;height:320px;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:linear-gradient(#7ccdea,#2a6fb0 40%,#0a1a33)">`+
     [0,25,50,75,100].map(q=>`<span style="position:absolute;left:6px;top:${q}%;transform:translateY(${q==100?"-100%":"0"});font-size:11px;color:#fffa">${Math.round(gx*q/100)} m</span>`).join("")+
     dd.map((s,i)=>`<div style="position:absolute;left:${24+(i%4)*19}%;top:${s.depth/gx*100}%;transform:translateY(-50%);font-size:12px;white-space:nowrap">🤿 ${esc(pname(s.pid))} <b>${s.depth}</b></div>`).join("")+`</div>`:`<div class="mut">No entries.</div>`;
-  $("ddh").textContent=dsel!=null?`Dublje #${dsel} details`:"Day details";
-  $("ddd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb"><div class="pos">${i+1}</div><div class="nm"><b>${esc(pname(s.pid))}</b><small>${esc(s.res||"")}</small></div><div class="val">${s.depth} / ${s.max} m</div>${owner?`<a href="#" data-ddel="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">No entries.</div>`;
+  $("ddh").textContent=dd.length?"Day details · "+fmt(dd[0].sd,{weekday:"short",day:"numeric",month:"short"}):"Day details";
+  $("ddd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(pname(s.pid))}</b><small>${esc(s.res||"")}</small></div><div class="val">${s.depth} / ${s.max} m</div>${owner?`<a href="#" data-ddel="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">No entries.</div>`;
 }
 const comb=(l1,l2)=>{const a=placePts(l1,"km"),b=placePts(l2,"depth"),o={};for(const k in a)o[k]=(o[k]||0)+a[k];for(const k in b)o[k]=(o[k]||0)+b[k];return o};
 const topP=o=>{const m=Math.max(0,...Object.values(o));return m?{ids:Object.keys(o).filter(k=>o[k]==m),m}:null};
@@ -272,9 +297,8 @@ function wins(A1,A2,kf,done){const ks=[...new Set([...A1,...A2].map(s=>kf(s.sd))
 let curTags={};
 const tg=id=>(curTags[id]||[]).map(ic=>`<span class="tag" title="Prvak">${ic}</span>`).join("");
 function renderB(){
-  $("btabs").innerHTML=tabsH(bper,"bp");
   const v=s=>players.some(p=>p.id==s.pid),A1=scores.filter(v),A2=dscores.filter(v),an=[...A1,...A2].map(s=>s.sd).sort().pop();
-  const f=l=>bper=="all"?l:!an?[]:l.filter(s=>bper=="day"?s.sd==an:bper=="week"?weekKey(dkey(s.sd))==weekKey(dkey(an)):s.sd.slice(0,7)==an.slice(0,7));
+  const f=l=>l.filter(inP);
   const today=zd(),lbl={"🥇":"Prvak dana","🏆":"Prvak tjedna","👑":"Prvak mjeseca","💎":"Prvak svih vremena"};
   const cur=an?{"🥇":topP(comb(A1.filter(s=>s.sd==an),A2.filter(s=>s.sd==an))),"🏆":topP(comb(A1.filter(s=>wk(s.sd)==wk(an)),A2.filter(s=>wk(s.sd)==wk(an)))),
     "👑":topP(comb(A1.filter(s=>s.sd.slice(0,7)==an.slice(0,7)),A2.filter(s=>s.sd.slice(0,7)==an.slice(0,7)))),"💎":topP(comb(A1,A2))}:{};
@@ -285,12 +309,11 @@ function renderB(){
   $("btr").innerHTML=tr.length?tr.map(r=>`<div class="lb"><div class="nm"><b>${esc(r.p.name)}</b></div><div class="chips" style="font-size:15px;gap:6px"><span class="chip">🥇 ${r.d}</span><span class="chip">🏆 ${r.w}</span><span class="chip">👑 ${r.m}</span></div></div>`).join(""):`<div class="mut">Još nema završenih razdoblja.</div>`;
   const p1=placePts(f(A1),"km"),p2=placePts(f(A2),"depth"),medal=["🥇","🥈","🥉"];
   const rows=players.map(p=>({p,a:p1[p.id]||0,b:p2[p.id]||0})).filter(r=>r.a+r.b>0).sort((x,y)=>y.a+y.b-x.a-x.b);
-  $("blb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${tg(r.p.id)}</b><div class="chips"><span class="chip">🚗 Dokle ${r.a}</span><span class="chip">🤿 Dublje ${r.b}</span></div></div><div class="val">${r.a+r.b}<small class="mut"> pts</small></div></div>`).join(""):`<div class="mut">No scores yet for this period.</div>`;
+  $("blb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${tg(r.p.id)}</b><div class="chips"><span class="chip">🚗 Dokle ${r.a}</span><span class="chip">🤿 Dublje ${r.b}</span></div></div><div class="val">${r.a+r.b}<small class="mut"> pts</small></div></div>`).join(""):`<div class="mut">No scores yet for this period.</div>`;
 }
 document.addEventListener("click",async e=>{const t=e.target.dataset;
-  if(t.g)setGame(t.g);if(t.dp){dper=t.dp;renderD()}if(t.dm){dmode=t.dm;renderD()}if(t.bp){bper=t.bp;renderB()}
+  if(t.g){setGame(t.g);all()}if(t.per){per=t.per;all()}if(t.dm){dmode=t.dm;renderD()}
   if(t.ddel){e.preventDefault();if(!confirm("Delete this score?"))return;const[p,d]=t.ddel.split("|");
     const{error}=await sb.rpc("delete_dublje",{p_pass:adminPw,p_player:p,p_day:+d});if(error)alert(error.message);else load()}});
-$("ddsel").onchange=e=>{dsel=+e.target.value;renderD()};
-setGame("D");render();renderD();renderB();load();setInterval(load,60000);
+setGame("D");all();load();setInterval(load,60000);
 </script></body></html>
