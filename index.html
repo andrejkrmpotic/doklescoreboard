@@ -107,6 +107,14 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 .wrun{margin-top:14px;display:flex;flex-direction:column;gap:4px;font-size:16px;color:var(--mut)}
 .wskip{margin-top:22px;color:var(--mut);font-size:13px}
 @media (prefers-reduced-motion:reduce){#win.on .wbox>*{animation-duration:.01s;animation-delay:0s!important}}
+.pf{cursor:pointer;text-decoration:underline dotted #ffffff66;text-underline-offset:4px}
+.rxl{text-decoration:none;font-size:20px;padding:0 4px;flex:none}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.sx{background:#ffffff0d;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.sx b{display:block;font-size:19px}.sx small{color:var(--mut);font-size:11px}
+.h2h{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0;background:#ffffff18}
+#pm{position:fixed;inset:0;background:#000c;backdrop-filter:blur(3px);z-index:45;display:flex;align-items:flex-end;justify-content:center}#pm[hidden]{display:none}
+#pm h2{margin:14px 0 6px}
 </style></head><body><main>
 <div class="sign" id="st">Dokle?</div>
 <div class="sub" id="sub">Ljestvica · Vukovar → Dubrovnik</div>
@@ -143,6 +151,7 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 
 <div class="card"><h2 id="dh">Detalji dana</h2><div id="dd"></div></div>
 <div class="card"><h2>🔥 Nizovi i rekordi</h2><div id="rcD"></div></div>
+<div class="card"><h2>📈 Kretanje · zadnjih 14 dana</h2><div id="trD"></div></div>
 <div class="card"><h2>🗺️ Karta rute</h2><div id="dmap"></div><p class="mut" style="margin:8px 0 0;font-size:12px">Položaji su približni: određeni su prema gradu do kojeg su stigli, a ako grada nema na popisu, prema km duž rute.</p></div>
 
 </div>
@@ -150,8 +159,10 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 <div class="card"><div class="modes" id="dmodes"></div><div id="dlb"></div></div>
 <div class="two"><div class="card"><h2>🌊 Dubinomjer</h2><div id="dg"></div></div><div class="card"><h2 id="ddh">Detalji dana</h2><div id="ddd"></div></div></div>
 <div class="card"><h2>🔥 Nizovi i rekordi</h2><div id="rcU"></div></div>
+<div class="card"><h2>📈 Kretanje · zadnjih 14 dana</h2><div id="trU"></div></div>
 </div>
 <div id="gB" hidden><div class="card"><h2>🏅 Obje igre · bodovi za plasman</h2><div id="blb"></div></div>
+<div class="card"><h2 id="rch">📰 Sažetak</h2><div id="rcp"></div><div class="row" id="rcb" style="margin-top:8px"><button class="btn" data-rcs="img">🖼 Kartica</button><button class="btn g" data-rcs="txt">💬 Tekst</button></div></div>
 <div class="card"><h2>👑 Trenutni prvaci</h2><div id="bch"></div></div>
 <div class="card"><h2>🏆 Vitrina trofeja</h2><div id="btr"></div><p class="mut" style="margin:8px 0 0;font-size:13px">Trofej se broji tek kad razdoblje završi: 🥇 dan · 🏆 tjedan · 👑 mjesec.</p></div>
 <div class="card"><h2>❓ Kako rade bodovi?</h2>
@@ -173,9 +184,10 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 </details>
 <p style="text-align:center"><a href="#" id="unlock" class="mut">🔒 Admin</a> &nbsp;·&nbsp; <a href="#" id="replay" class="mut">🏆 Ponovi pobjednika</a></p></main>
 <div id="win" hidden><canvas id="wcv"></canvas><div class="wbox"><div class="sign" id="wsign"></div><div class="wlab" id="wlab"></div><img id="wimg" alt=""><div class="wname" id="wname"></div><div class="wscore" id="wscore"></div><div class="wsub" id="wsub"></div><div class="wrun" id="wrun"></div><div class="wskip">Dodirni za nastavak</div></div></div>
+<div id="pm" hidden><div class="shc"><div class="shh"><span id="pmt">Profil</span><button id="pmx">✕</button></div><div id="pmb"></div></div></div>
 <button id="shb">PODIJELI ➜</button>
 <div id="shm" hidden><div class="shc"><div class="shh"><span>Podijeli ➜ WhatsApp</span><button id="shx">✕</button></div>
-<select id="sp" style="margin:10px 0"></select><div id="shl"></div><h2 style="margin:14px 0 6px">😈 Reakcije</h2><select id="rxp" style="margin-bottom:8px"></select><div class="row" id="rxb"></div><div id="shs" class="mut" style="margin-top:6px"></div></div></div>
+<select id="sp" style="margin:10px 0"></select><div id="shl"></div><h2 id="rxh" style="margin:14px 0 4px">😈 Reakcije</h2><p class="mut" style="margin:0 0 8px;font-size:13px">Pošalji prijatelju smiješan GIF kao reakciju na njegov rezultat: odaberi tko je meta (neobavezno), pa dodirni GIF. Otvorit će se WhatsApp.</p><select id="rxp" style="margin-bottom:8px"></select><div class="row" id="rxb"></div><div id="shs" class="mut" style="margin-top:6px"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const A={"🚶":{n:"Pješice",km:12,c:"#8b6b4e"},"🚲":{n:"Bajs",km:30,c:"#e03040"},"🚆":{n:"HŽ",km:54,c:"#1f6fd0"},"🚌":{n:"Čazmatrans",km:84,c:"#f28a00"},"🚗":{n:"Rimac Robotaxi",km:120,c:"#1c8a4f"},"⚡":{n:"HT optika",km:150,c:"#e20074"},"🚁":{n:"Milanovićev helikopter",km:220,c:"#c8102e"},"🚧":{n:"Radovi na cesti",km:0,c:"#f7c300"}};
@@ -220,7 +232,7 @@ function render(){
     const km=my.reduce((a,s)=>a+s.km,0),cnt={};my.forEach(s=>s.ans.forEach(k=>cnt[k]=(cnt[k]||0)+1));
     return{p,km,n:my.length,cnt,last:[...my].sort((a,b)=>b.day-a.day)[0],streak:runs(L,p.id).cur,sc:mode=="km"?km:mode=="avg"?km/my.length:(pts[p.id]||0)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
   const unit=mode=="pts"?" bod.":" km";
-  $("lb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${r.streak>=3?`<span class="tag">🔥 ${r.streak} ${dana(r.streak)} zaredom</span>`:""}</b>
+  $("lb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b class="pf" data-pf="${r.p.id}">${esc(r.p.name)}${r.streak>=3?`<span class="tag">🔥 ${r.streak} ${dana(r.streak)} zaredom</span>`:""}</b>
     <small>${r.n} ${dana(r.n)} odigrano · zadnje: ${esc(r.last.to)}${per=="day"&&r.last.pct!=null?` · dalje od ${r.last.pct}%`:""}</small>
     <div class="chips">${KEYS.filter(k=>r.cnt[k]).map(k=>`<span class="chip">${k} ${r.cnt[k]}</span>`).join("")}</div></div>
     <div class="val">${Math.round(r.sc)}<small class="mut">${unit}</small></div></div>`).join(""):`<div class="mut">Nema rezultata za ovo razdoblje.</div>`;
@@ -233,8 +245,8 @@ function render(){
     return`<div class="rare">${badge(k)}<div><b>${A[k].n}</b><br>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`<span class="chip">${esc(pname(id))} ×${c}</span>`).join(" ")}</div></div>`}).join(""):`<div class="mut">Još ništa.</div>`;
   const dd=lastDay(L).sort((a,b)=>b.km-a.km);
   $("dh").textContent=dd.length?"Detalji dana · "+fmt(dd[0].sd,{weekday:"short",day:"numeric",month:"short"}):"Detalji dana";
-  $("dd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb det r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(pname(s.pid))}${newPB(scores,s,"km")?'<span class="tag">🏅 novi rekord</span>':""}</b><small>${esc(s.from)} → ${esc(s.to)}${s.pct!=null?` · dalje od ${s.pct}%`:""}</small></div>
-    <div class="grid">${s.ans.map(k=>badge(k,1)).join("")}</div><div class="val" style="min-width:80px">${s.km} km</div>${owner?`<a href="#" data-del="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">Nema unosa.</div>`;
+  $("dd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb det r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b class="pf" data-pf="${s.pid}">${esc(pname(s.pid))}${newPB(scores,s,"km")?'<span class="tag">🏅 novi rekord</span>':""}</b><small>${esc(s.from)} → ${esc(s.to)}${s.pct!=null?` · dalje od ${s.pct}%`:""}</small></div>
+    <div class="grid">${s.ans.map(k=>badge(k,1)).join("")}</div><div class="val" style="min-width:80px">${s.km} km</div><a href="#" class="rxl" data-rxt="${s.pid}|${s.km} km" title="Pošalji reakciju">😈</a>${owner?`<a href="#" data-del="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">Nema unosa.</div>`;
   renderMap();
   const cur=$("pl").value;$("pl").innerHTML=`<option value="">Odaberi igrača…</option>`+players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");$("pl").value=cur;
   $("pls").innerHTML=players.map(p=>`<span class="chip" style="font-size:13px;margin:2px">${esc(p.name)} <span class="mut">(od ${esc(p.joined)})</span> <a href="#" data-rm="${p.id}" style="color:#ff8a80">✕</a></span>`).join("");
@@ -258,7 +270,7 @@ function renderRec(){
     const lng=[...rows].sort((a,b)=>b.best-a.best)[0];
     el.innerHTML=`<div class="rare"><span class="b" style="background:#f7c30033;box-shadow:0 0 0 2px #f7c300">🏅</span><div><b>Rekord svih vremena</b><br>${esc(pname(top.pid))} · <b>${top[key]}${unit}</b> <span class="mut">(${G} #${top.day})</span></div></div>`
      +(lng&&lng.best>1?`<div class="rare"><span class="b" style="background:#f28a0033;box-shadow:0 0 0 2px #f28a00">🔥</span><div><b>Najduži niz</b><br>${esc(lng.p.name)} · <b>${lng.best} ${dana(lng.best)}</b> <span class="mut">zaredom</span></div></div>`:"")
-     +rows.map(r=>`<div class="lb" style="padding:8px 0"><div class="nm"><b>${esc(r.p.name)}</b><small>osobni rekord: ${r.pb[key]}${unit} (#${r.pb.day}) · najduži niz: ${r.best} ${dana(r.best)}</small></div><div class="val" style="font-size:16px">${r.cur>0?"🔥 "+r.cur:'<span class="mut">—</span>'}<small class="mut" style="font-size:12px"> ${r.cur>0?dana(r.cur):""}</small></div></div>`).join("")})}
+     +rows.map(r=>`<div class="lb" style="padding:8px 0"><div class="nm"><b class="pf" data-pf="${r.p.id}">${esc(r.p.name)}</b><small>osobni rekord: ${r.pb[key]}${unit} (#${r.pb.day}) · najduži niz: ${r.best} ${dana(r.best)}</small></div><div class="val" style="font-size:16px">${r.cur>0?"🔥 "+r.cur:'<span class="mut">—</span>'}<small class="mut" style="font-size:12px"> ${r.cur>0?dana(r.cur):""}</small></div></div>`).join("")})}
 
 document.addEventListener("click",async e=>{const t=e.target;
   if(t.dataset.p){period=t.dataset.p;render()}
@@ -274,7 +286,7 @@ async function load(){
   scores=sc.data.map(r=>({pid:r.player_id,day:r.day,km:r.km,from:r.from_city,to:r.to_city,pct:r.pct,ans:r.ans,sd:r.sd,ts:Date.parse(r.created_at)}));
   dscores=(ds.data||[]).map(r=>({pid:r.player_id,day:r.day,depth:r.depth,max:r.max_depth,res:r.result,sd:r.sd}));
   all();
-  if(!loadedOnce){loadedOnce=true;maybeWin(curG)}
+  if(!loadedOnce){loadedOnce=true;try{await glP}catch(e){}afterWin=()=>maybeWin(curG);if(!maybePeriod()){afterWin=null;maybeWin(curG)}}
 }
 $("go").onclick=async()=>{
   const m=$("msg");m.className="";m.textContent="";
@@ -385,7 +397,8 @@ $("bsave").onclick=async()=>{const m=$("bmsg");m.className="";m.textContent="";c
   if(!fail.length){$("btx").value="";brows=[];bskip=0}
   await load();loadAI();renderBulk()};
 /* ===== winner intro animation ===== */
-let loadedOnce=false,curG="D",wraf=0,wtm=0,wcnt=0;
+let loadedOnce=false,curG="D",wraf=0,wtm=0,wcnt=0,afterWin=null;
+function setWimg(u){const wi=$("wimg");wi.style.visibility="";wi.style.display=u?"":"none";wi.onerror=()=>{wi.style.visibility="hidden"};if(u)wi.src=u}
 const winSeen=k=>{try{return localStorage.getItem("dk_win_"+k)==="1"}catch(e){return false}};
 const winMark=k=>{try{localStorage.setItem("dk_win_"+k,"1")}catch(e){}};
 const calmMotion=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
@@ -393,7 +406,7 @@ function winData(g){const L=(g=="D"?scores:dscores).filter(valid);if(!L.length)r
   const day=Math.max(...L.map(s=>s.day)),v=s=>g=="D"?s.km:s.depth,rows=L.filter(s=>s.day==day).sort((a,b)=>v(b)-v(a));
   const sd=rows[0].sd,need=players.filter(p=>!p.joined||p.joined<=sd);
   return{day,rows,v,complete:need.length>0&&need.every(p=>rows.some(r=>r.pid==p.id))}}
-function hideWin(){const el=$("win");el.classList.remove("on");cancelAnimationFrame(wraf);clearTimeout(wtm);cancelAnimationFrame(wcnt);setTimeout(()=>{if(!el.classList.contains("on"))el.hidden=true},400)}
+function hideWin(){const el=$("win");el.classList.remove("on");cancelAnimationFrame(wraf);clearTimeout(wtm);cancelAnimationFrame(wcnt);setTimeout(()=>{if(!el.classList.contains("on"))el.hidden=true},400);const f=afterWin;afterWin=null;if(f)setTimeout(f,550)}
 function wfx(g){const cv=$("wcv"),c=cv.getContext&&cv.getContext("2d");if(!c||calmMotion())return;cv.width=innerWidth;cv.height=innerHeight;
   const D=g=="D",cols=D?["#f7c300","#e03040","#1f6fd0","#22c55e","#ffffff","#f28a00"]:["#7ccdea","#ffffff","#2a6fb0","#bfe8ff"],W=cv.width,H=cv.height;
   const P=Array.from({length:D?140:60},()=>({x:Math.random()*W,y:D?-Math.random()*H:H+Math.random()*H*.5,vx:(Math.random()-.5)*2,vy:D?2+Math.random()*3:-(1+Math.random()*2),s:D?6+Math.random()*7:4+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
@@ -407,7 +420,7 @@ function showWin(g,force){const d=winData(g);if(!d||(!d.complete&&!force))return
   const top=d.v(d.rows[0]),ws=d.rows.filter(r=>d.v(r)==top),one=ws.length==1,unit=g=="D"?" km":" m";
   $("wsign").textContent=(g=="D"?"Dokle? #":"Dublje? #")+d.day;
   $("wlab").textContent=one?"POBJEDNIK DANA":"POBJEDNICI DANA";
-  const wi=$("wimg");wi.style.visibility="";wi.onerror=()=>{wi.style.visibility="hidden"};wi.src=gifSrc("first.gif");
+  setWimg(slotUrl("first",d.day));
   $("wname").textContent=ws.map(r=>pname(r.pid)).join(" & ");
   $("wsub").textContent=!one?"Neriješeno!":g=="D"?"do "+ws[0].to:(ws[0].depth>=ws[0].max?"⚓ Do dna!":"od "+ws[0].max+" m");
   const rest=d.rows.filter(r=>d.v(r)<top).slice(0,3);
@@ -418,7 +431,7 @@ function showWin(g,force){const d=winData(g);if(!d||(!d.complete&&!force))return
   const el=$("win");el.hidden=false;el.classList.remove("on");void el.offsetWidth;el.classList.add("on");wfx(g);
   clearTimeout(wtm);wtm=setTimeout(hideWin,9000);if(!force)winMark(key);return true}
 $("win").onclick=hideWin;
-$("replay").onclick=e=>{e.preventDefault();showWin(curG=="U"?"U":"D",true)};
+$("replay").onclick=e=>{e.preventDefault();afterWin=null;if(curG=="B")showPeriod(periodWin("week",true),true);else showWin(curG=="U"?"U":"D",true)};
 function maybeWin(g){if(g=="D"||g=="U")showWin(g,false)}
 const HR="M15.2 130.0L18.4 134.8L41.0 140.6L45.8 138.0L48.8 134.1L48.8 131.6L50.7 130.9L58.7 134.7L65.2 133.8L75.6 133.6L83.0 134.2L87.9 131.3L94.6 120.6L97.1 114.6L100.0 113.1L102.0 113.8L103.4 118.8L106.9 123.4L114.1 131.0L119.2 134.6L123.9 135.9L128.4 132.9L133.1 132.0L146.4 137.9L157.7 139.0L166.0 136.0L164.9 131.7L161.9 127.0L161.2 122.4L161.8 118.5L167.5 114.5L167.2 112.8L160.3 105.9L160.7 104.1L175.8 96.3L190.4 91.9L192.8 88.5L194.1 83.5L194.8 74.0L194.0 66.2L188.0 58.9L187.7 55.2L189.1 51.4L191.4 47.9L197.2 46.4L204.1 43.9L209.5 41.1L216.8 38.7L222.6 35.4L228.2 27.4L231.6 26.1L242.0 27.3L244.2 25.3L242.8 13.9L244.7 11.1L248.3 9.4L250.0 7.8L259.1 9.1L266.7 12.0L271.3 13.8L286.6 22.0L297.1 31.3L303.0 41.6L310.9 49.5L320.9 55.2L328.9 62.8L334.7 72.5L342.9 77.9L353.4 79.0L360.1 82.3L362.9 87.8L368.6 92.7L377.2 97.1L390.6 99.6L416.3 100.1L418.6 100.3L424.4 101.6L431.1 99.9L439.4 96.5L442.0 94.4L450.7 83.1L455.5 84.1L465.0 82.7L470.8 80.2L471.2 80.2L470.8 83.1L470.2 88.1L465.5 91.7L470.3 99.9L474.8 113.3L472.3 119.9L475.3 125.0L484.0 128.7L484.8 130.2L482.2 131.7L480.0 136.1L479.7 144.1L487.3 151.6L502.7 158.6L507.6 159.8L509.5 162.6L512.0 164.3L513.5 166.5L513.6 169.3L512.5 171.2L505.2 171.9L496.9 171.9L491.0 168.5L490.5 170.9L490.4 173.8L484.7 175.5L487.9 195.1L486.6 200.8L484.5 202.7L482.5 201.9L480.1 201.7L478.9 203.5L479.9 207.7L474.3 208.2L465.3 206.0L461.2 202.2L460.5 198.3L460.4 194.7L457.6 188.8L450.4 182.7L435.5 181.7L430.0 179.8L424.3 177.5L418.1 175.9L412.4 176.1L405.5 177.7L393.4 175.0L389.3 178.6L383.0 182.7L377.7 182.6L367.2 173.0L364.1 172.4L354.9 177.3L351.1 177.6L348.3 176.0L335.9 172.3L330.3 171.5L326.2 173.3L318.9 171.4L301.2 158.8L290.2 168.4L268.0 166.0L261.4 172.6L253.8 185.0L247.6 190.9L242.3 188.8L236.0 183.3L225.0 169.2L219.4 166.7L213.0 166.1L207.4 167.7L204.4 170.5L202.1 191.1L200.1 209.2L200.0 220.1L212.3 230.2L226.7 247.5L231.4 249.5L233.7 255.2L237.1 269.8L240.9 286.2L248.2 297.1L254.8 304.8L262.9 311.7L273.1 322.4L281.4 334.2L283.6 338.5L299.7 354.1L315.4 370.0L329.4 375.6L331.6 378.5L331.7 390.7L333.2 395.3L342.6 408.1L361.6 426.9L363.8 431.2L364.4 434.4L363.2 436.8L358.2 439.4L354.1 436.5L336.4 418.2L319.2 406.7L299.8 384.9L273.9 376.3L256.3 366.8L245.6 368.3L233.8 371.2L226.5 371.3L221.3 369.6L217.6 363.7L218.2 359.2L217.5 353.2L207.2 343.7L193.1 334.6L179.7 322.9L152.9 291.3L147.5 281.2L152.7 279.3L156.7 279.4L161.3 277.3L168.6 277.3L177.3 279.4L169.6 272.6L160.0 266.0L135.3 239.6L128.0 227.2L127.1 213.8L128.9 195.4L124.5 182.3L105.4 165.3L98.5 156.3L84.4 150.9L78.1 151.5L74.3 158.1L71.6 172.8L59.1 192.3L54.9 200.7L48.4 211.7L42.8 212.5L39.4 211.5L29.3 193.0L19.6 179.0L18.3 172.4L17.4 164.2L10.0 134.2L15.2 130.0ZM278.2 432.4L294.0 435.8L305.7 434.2L316.1 436.3L322.7 440.1L324.2 442.0L315.8 442.2L306.2 440.7L295.3 444.5L285.8 442.5L282.1 440.0L279.6 436.8L278.2 432.4ZM324.7 416.9L318.7 418.1L280.7 417.2L269.6 414.7L257.3 408.3L254.8 406.3L267.2 404.5L278.7 406.3L282.2 411.0L313.4 414.7L324.7 416.9ZM289.7 399.5L276.2 399.8L264.5 397.7L258.8 393.9L259.2 390.8L261.0 385.6L274.0 386.2L293.9 389.9L298.8 394.2L297.3 396.2L289.7 399.5ZM156.7 304.5L158.1 308.8L147.4 300.8L143.3 295.5L142.6 293.1L156.7 304.5ZM120.7 194.8L110.2 197.3L105.1 192.7L103.8 188.9L95.2 187.8L89.9 182.5L88.8 180.2L96.3 174.4L100.2 165.0L105.3 170.6L111.4 181.2L114.6 184.1L120.7 194.8ZM122.5 220.9L124.7 226.2L116.6 221.4L109.4 219.6L107.9 216.0L108.9 213.1L110.5 210.2L115.9 210.6L116.7 213.4L122.5 220.9ZM153.1 271.7L150.9 274.9L145.3 269.0L140.2 264.8L136.6 259.9L129.5 253.7L127.1 246.6L116.4 232.2L114.9 228.3L120.2 234.2L124.6 237.8L128.2 238.7L137.5 247.9L146.6 259.7L157.5 270.0L155.2 270.3L153.1 271.7ZM153.1 321.3L154.3 323.1L154.2 324.3L149.8 322.6L148.6 323.1L127.6 296.9L125.4 291.8L132.9 297.9L153.1 321.3ZM168.7 315.1L174.4 324.1L169.0 322.2L163.4 316.7L160.1 310.7L168.7 315.1ZM93.1 232.8L92.5 237.5L87.3 231.6L84.6 221.0L78.1 204.0L77.2 199.1L80.6 194.4L80.5 189.6L75.8 174.6L79.7 172.2L82.0 171.9L82.9 182.3L85.1 188.3L91.4 195.6L90.1 207.7L91.4 225.0L92.7 228.8L93.1 232.8ZM360.1 459.7L371.8 468.0L337.6 457.2L341.5 456.2L345.1 456.0L360.1 459.7ZM431.1 484.8L431.2 489.2L434.5 494.3L438.0 500.1L422.2 488.7L407.5 475.9L378.6 456.3L358.2 451.5L330.2 435.8L312.0 430.2L318.9 428.9L326.9 428.9L370.1 449.9L365.3 444.3L371.5 442.1L376.8 443.7L380.1 450.6L386.8 455.1L397.5 463.0L404.3 469.1L419.7 480.1L423.4 481.6L431.1 484.8Z";
 const CT={"vukovar":[45.352,18.998],"vinkovci":[45.288,18.805],"osijek":[45.554,18.695],"djakovo":[45.309,18.41],"slavonski brod":[45.16,18.016],"nova gradiska":[45.252,17.384],"pozega":[45.34,17.686],"daruvar":[45.592,17.225],"bjelovar":[45.899,16.842],"virovitica":[45.831,17.384],"kutina":[45.476,16.78],"sisak":[45.466,16.376],"zagreb":[45.815,15.982],"velika gorica":[45.714,16.075],"samobor":[45.802,15.711],"jastrebarsko":[45.668,15.649],"karlovac":[45.487,15.548],"duga resa":[45.45,15.498],"slunj":[45.117,15.585],"ogulin":[45.262,15.223],"delnice":[45.397,14.806],"rijeka":[45.327,14.442],"opatija":[45.337,14.305],"pula":[44.867,13.848],"rovinj":[45.081,13.64],"pazin":[45.24,13.936],"krk":[45.026,14.575],"senj":[44.989,14.905],"otocac":[44.87,15.236],"gospic":[44.546,15.374],"karlobag":[44.527,15.075],"zadar":[44.119,15.232],"biograd na moru":[43.94,15.443],"sibenik":[43.735,15.89],"knin":[44.041,16.196],"trogir":[43.516,16.251],"split":[43.508,16.44],"omis":[43.444,16.69],"sinj":[43.703,16.639],"makarska":[43.297,17.018],"imotski":[43.445,17.213],"ploce":[43.056,17.434],"metkovic":[43.054,17.648],"ston":[42.839,17.694],"korcula":[42.96,17.135],"hvar":[43.173,16.441],"bol":[43.261,16.654],"dubrovnik":[42.65,18.094],"cavtat":[42.581,18.215],"varazdin":[46.305,16.337],"cakovec":[46.384,16.434],"koprivnica":[46.163,16.828],"krapina":[46.16,15.879]};
@@ -469,7 +482,7 @@ $("mg").onchange=renderM;$("mp").onchange=renderM;
 $("bfb").onclick=async()=>{const d=$("bf").value;if(!d){alert("Prvo odaberi datum");return}
   if(!confirm("Obrisati SVE rezultate (obje igre) odigrane prije "+d+"? Ovo se ne može poništiti."))return;
   const{data,error}=await sb.rpc("delete_before",{p_pass:adminPw,p_date:d});if(error)alert(error.message);else{alert("Obrisano rezultata: "+data);load()}};
-function all(){renderNav();render();renderD();renderB();renderRec();renderM();renderShare();renderSS();if(owner)renderAP()}
+function all(){renderNav();render();renderD();renderB();renderRec();renderTrend();renderRecap();renderM();renderShare();renderSS();if(owner)renderAP()}
 let dscores=[],dper="day",dmode="depth",dsel=null,bper="week";
 const GM={D:["Dokle?","Ljestvica · Vukovar → Dubrovnik",""],U:["Dublje?","Ljestvica · Površina → Južnojadranska kotlina","dub"],B:[`<span class="a">Dokle?</span><span class="bb">Dublje?</span>`,"Dokle + Dublje · zajedno","both"]};
 function setGame(g){curG=g;const ph=g=="U"?"Zalijepi svoj Dublje? rezultat ovdje…":g=="D"?"Zalijepi svoj Dokle? rezultat ovdje…":"Zalijepi svoj Dokle? ili Dublje? rezultat ovdje…";$("tx").placeholder=ph;$("sst").placeholder=ph;$("gD").hidden=g!="D";$("gU").hidden=g!="U";$("gB").hidden=g!="B";document.body.className=GM[g][2];$("st").innerHTML=GM[g][0];$("st").classList.toggle("two",g=="B");$("sub").textContent=GM[g][1];if(loadedOnce)setTimeout(()=>maybeWin(g),0);
@@ -495,7 +508,7 @@ function renderD(){
   const rows=players.map(p=>{const my=ps.filter(s=>s.pid==p.id);if(!my.length)return null;const tot=my.reduce((a,s)=>a+s.depth,0);
     return{p,n:my.length,streak:runs(L,p.id).cur,best:Math.max(...my.map(s=>s.depth)),bot:my.filter(s=>s.depth>=s.max).length,sc:dmode=="depth"?tot:dmode=="avg"?tot/my.length:(pts[p.id]||0)}}).filter(Boolean).sort((a,b)=>b.sc-a.sc);
   const mx=Math.max(1,...rows.map(r=>r.sc));
-  $("dlb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${r.bot?`<span class="tag">⚓ ${r.bot}× na dnu</span>`:""}${r.streak>=3?`<span class="tag">🔥 ${r.streak} ${dana(r.streak)} zaredom</span>`:""}</b>
+  $("dlb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b class="pf" data-pf="${r.p.id}">${esc(r.p.name)}${r.bot?`<span class="tag">⚓ ${r.bot}× na dnu</span>`:""}${r.streak>=3?`<span class="tag">🔥 ${r.streak} ${dana(r.streak)} zaredom</span>`:""}</b>
     <small>${r.n} ${dana(r.n)} odigrano · najbolje ${r.best} m</small><div class="bar"><i style="width:${r.sc/mx*100}%;background:linear-gradient(90deg,#7ccdea,#2a6fb0)"></i></div></div>
     <div class="val">${Math.round(r.sc)}<small class="mut">${dmode=="pts"?" bod.":" m"}</small></div></div>`).join(""):`<div class="mut">Nema rezultata za ovo razdoblje.</div>`;
   const dd=lastDay(L).sort((a,b)=>b.depth-a.depth),gx=Math.max(1,...dd.map(s=>s.max));
@@ -503,7 +516,7 @@ function renderD(){
     [0,25,50,75,100].map(q=>`<span style="position:absolute;left:6px;top:${q}%;transform:translateY(${q==100?"-100%":"0"});font-size:11px;color:#fffa">${Math.round(gx*q/100)} m</span>`).join("")+
     dd.map((s,i)=>`<div style="position:absolute;left:${24+(i%4)*19}%;top:${s.depth/gx*100}%;transform:translateY(-50%);font-size:12px;white-space:nowrap">🤿 ${esc(pname(s.pid))} <b>${s.depth}</b></div>`).join("")+`</div>`:`<div class="mut">Nema unosa.</div>`;
   $("ddh").textContent=dd.length?"Detalji dana · "+fmt(dd[0].sd,{weekday:"short",day:"numeric",month:"short"}):"Detalji dana";
-  $("ddd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(pname(s.pid))}${newPB(dscores,s,"depth")?'<span class="tag">🏅 novi rekord</span>':""}</b><small>${esc(s.res||"")} · maks. ${s.max} m</small></div><div class="val">${s.depth}<small class="mut" style="font-size:13px"> m</small></div>${owner?`<a href="#" data-ddel="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">Nema unosa.</div>`;
+  $("ddd").innerHTML=dd.length?dd.map((s,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b class="pf" data-pf="${s.pid}">${esc(pname(s.pid))}${newPB(dscores,s,"depth")?'<span class="tag">🏅 novi rekord</span>':""}</b><small>${esc(s.res||"")} · maks. ${s.max} m</small></div><div class="val">${s.depth}<small class="mut" style="font-size:13px"> m</small></div><a href="#" class="rxl" data-rxt="${s.pid}|${s.depth} m" title="Pošalji reakciju">😈</a>${owner?`<a href="#" data-ddel="${s.pid}|${s.day}" style="color:#ff8a80">✕</a>`:""}</div>`).join(""):`<div class="mut">Nema unosa.</div>`;
 }
 const comb=(l1,l2)=>{const a=placePts(l1,"km"),b=placePts(l2,"depth"),o={};for(const k in a)o[k]=(o[k]||0)+a[k];for(const k in b)o[k]=(o[k]||0)+b[k];return o};
 const topP=o=>{const m=Math.max(0,...Object.values(o));return m?{ids:Object.keys(o).filter(k=>o[k]==m),m}:null};
@@ -523,36 +536,35 @@ function renderB(){
   $("bch").innerHTML=an?Object.keys(lbl).map(ic=>{const t=cur[ic];return`<div class="rare">${trophy(ic)}<div><b>${lbl[ic]}</b><br>${t?esc(t.ids.map(pname).join(", "))+` <span class="mut">· ${t.m} bod.</span>`:`<span class="mut">—</span>`}</div></div>`}).join(""):`<div class="mut">Još nema rezultata.</div>`;
   const wd=wins(A1,A2,k=>k,k=>k<today),ww=wins(A1,A2,k=>wk(k),k=>new Date(dkey(k).getTime()+6*864e5).toISOString().slice(0,10)<today),wm=wins(A1,A2,k=>k.slice(0,7),k=>k<today.slice(0,7));
   const tr=players.map(p=>({p,d:wd[p.id]||0,w:ww[p.id]||0,m:wm[p.id]||0})).filter(r=>r.d+r.w+r.m).sort((a,b)=>(b.m*10+b.w*3+b.d)-(a.m*10+a.w*3+a.d));
-  $("btr").innerHTML=tr.length?tr.map(r=>`<div class="lb"><div class="nm"><b>${esc(r.p.name)}</b></div><div class="chips" style="font-size:15px;gap:6px"><span class="chip">🥇 ${r.d}</span><span class="chip">🏆 ${r.w}</span><span class="chip">👑 ${r.m}</span></div></div>`).join(""):`<div class="mut">Još nema završenih razdoblja.</div>`;
+  $("btr").innerHTML=tr.length?tr.map(r=>`<div class="lb"><div class="nm"><b class="pf" data-pf="${r.p.id}">${esc(r.p.name)}</b></div><div class="chips" style="font-size:15px;gap:6px"><span class="chip">🥇 ${r.d}</span><span class="chip">🏆 ${r.w}</span><span class="chip">👑 ${r.m}</span></div></div>`).join(""):`<div class="mut">Još nema završenih razdoblja.</div>`;
   const p1=placePts(f(A1),"km"),p2=placePts(f(A2),"depth"),medal=["🥇","🥈","🥉"];
   const rows=players.map(p=>({p,a:p1[p.id]||0,b:p2[p.id]||0})).filter(r=>r.a+r.b>0).sort((x,y)=>y.a+y.b-x.a-x.b);
-  $("blb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b>${esc(r.p.name)}${tg(r.p.id)}</b><div class="chips"><span class="chip">🚗 Dokle ${r.a}</span><span class="chip">🤿 Dublje ${r.b}</span></div></div><div class="val">${r.a+r.b}<small class="mut"> bod.</small></div></div>`).join(""):`<div class="mut">Nema rezultata za ovo razdoblje.</div>`;
+  $("blb").innerHTML=rows.length?rows.map((r,i)=>`<div class="lb r${i}"><div class="pos">${medal[i]||i+1}</div><div class="nm"><b class="pf" data-pf="${r.p.id}">${esc(r.p.name)}${tg(r.p.id)}</b><div class="chips"><span class="chip">🚗 Dokle ${r.a}</span><span class="chip">🤿 Dublje ${r.b}</span></div></div><div class="val">${r.a+r.b}<small class="mut"> bod.</small></div></div>`).join(""):`<div class="mut">Nema rezultata za ovo razdoblje.</div>`;
 }
 document.addEventListener("click",async e=>{const t=e.target.dataset;
   if(t.g){setGame(t.g);all()}if(t.per){per=t.per;all()}if(t.dm){dmode=t.dm;renderD()}
   if(t.ddel){e.preventDefault();if(!confirm("Obrisati ovaj rezultat?"))return;const[p,d]=t.ddel.split("|");
     const{error}=await sb.rpc("delete_dublje",{p_pass:adminPw,p_player:p,p_day:+d});if(error)alert(error.message);else load()}});
-const GIFS={},gifSrc=n=>GIFS[n]||(n.startsWith("reactions/")?n:"gifs/"+n);
 const URL0=location.href.split("#")[0],MD=["🥇","🥈","🥉"],medalOf=r=>MD[r-1]||"🏁";
 let shItems=[];
 function myItems(pid){const items=[],me=players.find(p=>p.id==pid);if(!me)return items;const nm=me.name;
   const dayItem=(list,key,game)=>{const my=list.filter(s=>s.pid==pid).sort((a,b)=>b.day-a.day)[0];if(!my)return;
     const day=list.filter(s=>s.day==my.day&&valid(s)).sort((a,b)=>b[key]-a[key]),rank=day.findIndex(x=>x[key]==my[key])+1,n=day.length,G=game=="D"?"Dokle?":"Dublje?";
     items.push({nm,game,icon:medalOf(rank),title:G+" #"+my.day,head:rank+". MJESTO",big:game=="D"?my.km+" km":my.depth+" m",sub:game=="D"?my.from+" → "+my.to:"od "+my.max+" m",
-      gif:rank==1?"first.gif":rank==2?"second.gif":rank==3?"third.gif":(n>2&&rank==n?"last.gif":null),
+      gif:rank==1?slotUrl("first"):rank==2?slotUrl("second"):rank==3?slotUrl("third"):(n>2&&rank==n?slotUrl("last"):null),
       text:`${medalOf(rank)} ${nm}: ${rank}. mjesto od ${n} u ${G} #${my.day} — ${game=="D"?my.km+" km ("+my.to+")":my.depth+" / "+my.max+" m"}`});
-    if(game=="U"&&my.depth>=my.max)items.push({nm,game,icon:"⚓",title:G+" #"+my.day,head:"DO DNA!",big:my.depth+" m",sub:"najdublje moguće",gif:"bottom.gif",text:`⚓ ${nm} je stigao/la do dna u Dublje? #${my.day}! (${my.depth} m)`})};
+    if(game=="U"&&my.depth>=my.max)items.push({nm,game,icon:"⚓",title:G+" #"+my.day,head:"DO DNA!",big:my.depth+" m",sub:"najdublje moguće",gif:slotUrl("bottom"),text:`⚓ ${nm} je stigao/la do dna u Dublje? #${my.day}! (${my.depth} m)`})};
   dayItem(scores,"km","D");dayItem(dscores,"depth","U");
   const lab={"🥇":"PRVAK DANA","🏆":"PRVAK TJEDNA","👑":"PRVAK MJESECA","💎":"PRVAK SVIH VREMENA"};
-  (curTags[pid]||[]).forEach(ic=>items.push({nm,game:"B",icon:ic,title:"Obje igre",head:lab[ic],big:"",sub:"Dokle? + Dublje?",gif:"champion.gif",text:`${ic} ${nm} — ${lab[ic].toLowerCase()}! 🎉`}));
+  (curTags[pid]||[]).forEach(ic=>items.push({nm,game:"B",icon:ic,title:"Obje igre",head:lab[ic],big:"",sub:"Dokle? + Dublje?",gif:slotUrl("champion"),text:`${ic} ${nm} — ${lab[ic].toLowerCase()}! 🎉`}));
   const an=lastSD(),wf=l=>l.filter(s=>valid(s)&&wk(s.sd)==wk(an)),arr=Object.entries(comb(wf(scores),wf(dscores))).sort((a,b)=>b[1]-a[1]),i=arr.findIndex(([id])=>id==pid);
-  if(i>=0){const r=arr.findIndex(([,v])=>v==arr[i][1])+1;items.push({nm,game:"B",icon:medalOf(r),title:"Ovaj tjedan",head:r+". MJESTO",big:arr[i][1]+" bod.",sub:"tjedna ljestvica (Dokle + Dublje)",gif:r<=3?["first","second","third"][r-1]+".gif":null,text:`📊 ${nm} je trenutno ${r}. od ${arr.length} ovaj tjedan (${arr[i][1]} bodova)`})}
-  [["D","Dokle?",streak(pid)],["U","Dublje?",dstreak(pid)]].forEach(([g,G,st])=>{if(st>=3)items.push({nm,game:g,icon:"🔥",title:G,head:st+" "+dana(st).toUpperCase()+" ZAREDOM",big:"",sub:"neprekinuti niz",gif:"streak.gif",text:`🔥 ${nm} igra ${G} ${st} ${dana(st)} zaredom!`})});
+  if(i>=0){const r=arr.findIndex(([,v])=>v==arr[i][1])+1;items.push({nm,game:"B",icon:medalOf(r),title:"Ovaj tjedan",head:r+". MJESTO",big:arr[i][1]+" bod.",sub:"tjedna ljestvica (Dokle + Dublje)",gif:r<=3?slotUrl(["first","second","third"][r-1]):null,text:`📊 ${nm} je trenutno ${r}. od ${arr.length} ovaj tjedan (${arr[i][1]} bodova)`})}
+  [["D","Dokle?",streak(pid)],["U","Dublje?",dstreak(pid)]].forEach(([g,G,st])=>{if(st>=3)items.push({nm,game:g,icon:"🔥",title:G,head:st+" "+dana(st).toUpperCase()+" ZAREDOM",big:"",sub:"neprekinuti niz",gif:slotUrl("streak"),text:`🔥 ${nm} igra ${G} ${st} ${dana(st)} zaredom!`})});
   return items}
 function renderShare(){const sel=$("sp");if(!sel)return;setTimeout(renderRx,0);let keep=sel.value;if(!keep){try{keep=localStorage.getItem("dokle_me")||""}catch(e){}}
   sel.innerHTML=`<option value="">Odaberi svoje ime…</option>`+players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");sel.value=players.some(p=>p.id==keep)?keep:"";
   shItems=sel.value?myItems(sel.value):[];
-  $("shl").innerHTML=sel.value?(shItems.map((it,i)=>`<div class="card" style="margin:8px 0"><div class="row" style="flex-wrap:nowrap">${it.gif?`<img src="${gifSrc(it.gif)}" width="72" height="72" style="border-radius:10px;flex:none" onerror="this.style.display='none'">`:`<span style="font-size:44px;width:72px;text-align:center">${it.icon}</span>`}<div style="flex:1"><b>${it.icon} ${esc(it.head)}</b><br><small class="mut">${esc(it.title)}${it.big?" · "+esc(it.big):""}</small></div></div>
+  $("shl").innerHTML=sel.value?(shItems.map((it,i)=>`<div class="card" style="margin:8px 0"><div class="row" style="flex-wrap:nowrap">${it.gif?`<img src="${it.gif}" width="72" height="72" style="border-radius:10px;flex:none" onerror="this.style.display='none'">`:`<span style="font-size:44px;width:72px;text-align:center">${it.icon}</span>`}<div style="flex:1"><b>${it.icon} ${esc(it.head)}</b><br><small class="mut">${esc(it.title)}${it.big?" · "+esc(it.big):""}</small></div></div>
     <div class="row" style="margin-top:8px"><button class="btn" data-sh="${i}|img">🖼 Kartica</button>${it.gif?`<button class="btn g" data-sh="${i}|gif">🎞 Animacija</button>`:""}<button class="btn g" data-sh="${i}|txt">💬 Tekst</button></div></div>`).join("")||`<div class="mut">Još nema rezultata za dijeljenje.</div>`):`<div class="mut">Odaberi svoje ime da vidiš svoje rezultate.</div>`}
 const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)};
 function fit(g,t,max,px,wt){let p=px;do{g.font=`${wt} ${p}px system-ui,sans-serif`;p-=4}while(g.measureText(t).width>max&&p>24)}
@@ -568,31 +580,152 @@ function card(it){return new Promise(res=>{const c=document.createElement("canva
   g.fillStyle="#cfd8d6";fit(g,it.sub,900,44,600);g.fillText(it.sub,540,970);
   g.fillStyle="#8fa09c";g.font="30px system-ui,sans-serif";g.fillText(URL0.replace(/^https?:\/\//,""),540,1030);
   c.toBlob(b=>res(b),"image/png")})}
-let RXL=[];
+/* ===== GIF folders =====
+   gifs/       file named first / second / third / last / bottom / champion / streak (also "first 2", "prvi", "zadnji"...) = used in that moment (several = random pick);
+               any other name = a reaction button
+   reactions/  every file = a reaction button (button label = file name) */
+const SLOT_ALIAS={first:"first",prvi:"first",second:"second",drugi:"second",third:"third",treci:"third",last:"last",zadnji:"last",bottom:"bottom",dno:"bottom",champion:"champion",prvak:"champion",streak:"streak",niz:"streak"};
+const SEED=Math.floor(Math.random()*1e6),enc=encodeURIComponent;
+const slotOfFile=f=>SLOT_ALIAS[norm(f.replace(/\.gif$/i,"")).replace(/[\s_\-]*\(?\d*\)?$/,"")]||null;
 const RXD=["Bjezim","Lagano","Ozbiljno","Placem","Slavlje"].map(n=>n+".gif");
-const rxName=f=>decodeURIComponent(f).replace(/\.gif$/i,"").replace(/[_-]+/g," ").trim();
-async function loadRx(){let list=null;
-  try{const c=JSON.parse(localStorage.getItem("dk_rx")||"null");if(c&&Date.now()-c.t<3e5)list=c.l}catch(e){}
-  if(!list){try{const m=location.hostname.match(/^([^.]+)\.github\.io$/),repo=location.pathname.split("/")[1];
-    if(m&&repo){const r=await fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/reactions`);
-      if(r.ok){list=(await r.json()).filter(f=>f.type=="file"&&/\.gif$/i.test(f.name)).map(f=>f.name);try{localStorage.setItem("dk_rx",JSON.stringify({t:Date.now(),l:list}))}catch(e){}}}}catch(e){}}
-  RXL=(list&&list.length?list:RXD).sort((a,b)=>a.localeCompare(b));renderRx()}
+const rxName=f=>decodeURIComponent(f.split("/").pop()).replace(/\.gif$/i,"").replace(/[_-]+/g," ").trim();
+let GL={slots:{},rx:[]},rxCtx=null;
+const glFallback=()=>{GL={slots:{first:["gifs/first.gif"],second:["gifs/second.gif"],third:["gifs/third.gif"]},rx:RXD.map(n=>"reactions/"+enc(n))}};
+const slotUrl=(slot,salt)=>{const a=GL.slots[slot];return a&&a.length?a[Math.abs(salt==null?SEED:salt)%a.length]:null};
+async function ghList(dir){const m=location.hostname.match(/^([^.]+)\.github\.io$/),repo=location.pathname.split("/")[1];if(!m||!repo)throw 0;
+  const r=await fetch(`https://api.github.com/repos/${m[1]}/${repo}/contents/${dir}`);if(r.status==404)return[];if(!r.ok)throw 0;
+  return(await r.json()).filter(f=>f.type=="file"&&/\.gif$/i.test(f.name)).map(f=>f.name)}
+async function loadGifs(){glFallback();let c=null,fresh=false;
+  try{c=JSON.parse(localStorage.getItem("dk_gl")||"null");fresh=!!c&&Date.now()-c.t<3e5}catch(e){c=null}
+  if(!fresh){try{const[g,r]=await Promise.all([ghList("gifs"),ghList("reactions")]);c={t:Date.now(),g,r};try{localStorage.setItem("dk_gl",JSON.stringify(c))}catch(e){}}catch(e){}}
+  if(c){const slots={},rx=[];c.g.forEach(n=>{const k=slotOfFile(n);if(k)(slots[k]=slots[k]||[]).push("gifs/"+enc(n));else rx.push("gifs/"+enc(n))});c.r.forEach(n=>rx.push("reactions/"+enc(n)));GL={slots,rx}}
+  GL.rx.sort((x,y)=>rxName(x).localeCompare(rxName(y)));renderRx();renderShare()}
 function renderRx(){const me=$("sp").value,sel=$("rxp");if(!sel)return;let k=sel.value;
   sel.innerHTML=`<option value="">Tko je meta? (neobavezno)</option>`+players.filter(p=>p.id!=me).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");sel.value=k;
-  $("rxb").innerHTML=RXL.map(f=>`<button class="btn g" data-rx="${esc(f)}">🎞 ${esc(rxName(f))}</button>`).join("")}
-$("rxb").onclick=e=>{const f=e.target.dataset&&e.target.dataset.rx;if(!f)return;const p=players.find(x=>x.id==$("rxp").value),nm=rxName(f);
-  doShare({text:p?p.name+": "+nm+"!":nm+"!",gif:"reactions/"+encodeURIComponent(f)},"gif")};
-loadRx();
+  $("rxb").innerHTML=GL.rx.length?GL.rx.map(f=>`<button class="btn g" data-rx="${esc(f)}">🎞 ${esc(rxName(f))}</button>`).join(""):`<div class="mut">Još nema reakcija. Dodaj GIF-ove u mapu <b>gifs</b> ili <b>reactions</b> na GitHubu.</div>`}
+$("rxb").onclick=e=>{const f=e.target.dataset&&e.target.dataset.rx;if(!f)return;const p=players.find(x=>x.id==$("rxp").value),nm=rxName(f),c=rxCtx&&p&&rxCtx.pid==p.id?" ("+rxCtx.desc+")":"";
+  doShare({text:p?p.name+c+": "+nm+"!":nm+"!",gif:f},"gif")};
+const glP=loadGifs();
 async function doShare(it,kind){const text=it.text,st=$("shs");st.textContent="";let files=[];
   try{if(kind=="img")files=[new File([await card(it)],"dokle.png",{type:"image/png"})];
-    else if(kind=="gif"){const r=await fetch(gifSrc(it.gif));if(!r.ok)throw 0;files=[new File([await r.blob()],it.gif.split("/").pop(),{type:"image/gif"})]}}
+    else if(kind=="gif"){const r=await fetch(it.gif);if(!r.ok)throw 0;files=[new File([await r.blob()],decodeURIComponent(it.gif.split("/").pop()),{type:"image/gif"})]}}
   catch(e){st.textContent="Ne mogu pripremiti "+(kind=="gif"?"GIF":"sliku")+" — šaljem samo tekst."}
   if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text});return}catch(e){if(e&&e.name=="AbortError")return}}
   if(files.length){const a=document.createElement("a");a.href=URL.createObjectURL(files[0]);a.download=files[0].name;a.click();st.textContent="Datoteka spremljena — priloži je u WhatsAppu."}
   window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
-$("shb").onclick=()=>{renderShare();$("shm").hidden=false};$("shx").onclick=()=>{$("shm").hidden=true};
-$("shm").onclick=e=>{if(e.target.id=="shm")$("shm").hidden=true};
+$("shb").onclick=()=>{renderShare();$("shm").hidden=false};$("shx").onclick=()=>{$("shm").hidden=true;rxCtx=null};
+$("shm").onclick=e=>{if(e.target.id=="shm"){$("shm").hidden=true;rxCtx=null}};
 $("sp").onchange=()=>{try{localStorage.setItem("dokle_me",$("sp").value)}catch(e){}renderShare()};
 $("shl").onclick=e=>{const v=e.target.dataset&&e.target.dataset.sh;if(!v)return;const[i,k]=v.split("|");doShare(shItems[+i],k)};
+
+/* ===== trend charts ===== */
+const PCOL=["#f7c300","#e03040","#1f6fd0","#22c55e","#a855f7","#f28a00","#22d3ee","#ec4899"];
+const lastDays=(L,n)=>[...new Set(L.map(s=>s.day))].sort((a,b)=>a-b).slice(-n);
+function lineChart(series,days){const W=320,H=140,L=34,Rr=10,T=10,B=22;
+  const vals=series.flatMap(x=>x.v).filter(v=>v!=null);if(!vals.length||!days.length)return'<div class="mut">Još nema dovoljno podataka.</div>';
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(lo==hi){lo-=1;hi+=1}
+  const X=i=>L+(days.length<2?(W-L-Rr)/2:i*(W-L-Rr)/(days.length-1)),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let g=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#ffffff33"/><line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="#ffffff33"/>`
+   +`<text x="${L-4}" y="${T+4}" text-anchor="end" font-size="9" fill="#9aa6a3">${Math.round(hi)}</text><text x="${L-4}" y="${H-B}" text-anchor="end" font-size="9" fill="#9aa6a3">${Math.round(lo)}</text>`
+   +`<text x="${L}" y="${H-6}" font-size="9" fill="#9aa6a3">#${days[0]}</text><text x="${W-Rr}" y="${H-6}" text-anchor="end" font-size="9" fill="#9aa6a3">#${days[days.length-1]}</text>`;
+  series.forEach(x=>{let d="",pen=false;x.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" ";pen=true});
+    g+=`<path d="${d}" fill="none" stroke="${x.c}" stroke-width="2" ${x.dash?'stroke-dasharray="4 3" opacity=".7"':""} stroke-linejoin="round"/>`;
+    if(!x.dash)x.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.5" fill="${x.c}"/>`})});
+  return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">${g}</svg>`}
+function renderTrend(){[["trD",scores,"km"],["trU",dscores,"depth"]].forEach(([id,list,key])=>{const el=$(id);if(!el)return;const L=list.filter(valid),days=lastDays(L,14);
+  const ser=players.map((p,i)=>({p,c:PCOL[i%8],v:days.map(d=>{const r=L.find(x=>x.pid==p.id&&x.day==d);return r?r[key]:null})})).filter(x=>x.v.some(v=>v!=null));
+  el.innerHTML=lineChart(ser,days)+`<div class="chips" style="margin-top:6px;gap:6px">`+ser.map(x=>`<span class="chip" style="font-size:12px"><span style="color:${x.c}">●</span> ${esc(x.p.name)}</span>`).join("")+`</div>`})}
+
+/* ===== player profile + head-to-head ===== */
+let pmId=null,pmOther="";
+const addDays=(iso,n)=>new Date(dkey(iso).getTime()+n*864e5).toISOString().slice(0,10);
+function trophyCounts(){const today=zd(),v=s=>players.some(p=>p.id==s.pid),A1=scores.filter(v),A2=dscores.filter(v);
+  return{d:wins(A1,A2,k=>k,k=>k<today),w:wins(A1,A2,k=>wk(k),k=>addDays(k,6)<today),m:wins(A1,A2,k=>k.slice(0,7),k=>k<today.slice(0,7))}}
+function gameBlock(pid,list,key,unit,title,color,isD){const L=list.filter(valid),my=L.filter(s=>s.pid==pid);
+  if(!my.length)return`<h2>${title}</h2><div class="mut">Još nema rezultata.</div>`;
+  const tot=my.reduce((a,s)=>a+s[key],0),best=[...my].sort((a,b)=>b[key]-a[key])[0],r=runs(L,pid);
+  let wn=0;my.forEach(s=>{if(s[key]>=Math.max(...L.filter(x=>x.day==s.day).map(x=>x[key])))wn++});
+  const days=lastDays(L,14),avg=d=>{const q=L.filter(x=>x.day==d);return q.reduce((a,x)=>a+x[key],0)/q.length};
+  const ser=[{c:"#ffffff",dash:1,v:days.map(avg)},{c:color,v:days.map(d=>{const q=my.find(x=>x.day==d);return q?q[key]:null})}];
+  const bx=(l,v)=>`<div class="sx"><b>${v}</b><small>${l}</small></div>`;
+  let extra="";
+  if(isD){const cnt={};my.forEach(s=>s.ans.forEach(k=>cnt[k]=(cnt[k]||0)+1));extra=`<div class="chips" style="margin-top:6px">`+KEYS.filter(k=>cnt[k]).sort((a,b)=>cnt[b]-cnt[a]).map(k=>`<span class="chip">${k} ${cnt[k]}</span>`).join("")+`</div>`}
+  else{const bt=my.filter(s=>s.depth>=s.max).length;if(bt)extra=`<div class="chips" style="margin-top:6px"><span class="chip">⚓ ${bt}× na dnu</span></div>`}
+  return`<h2>${title}</h2><div class="sg">${bx("dana igrano",my.length)}${bx("pobjeda dana",wn)}${bx("prosjek",Math.round(tot/my.length)+unit)}${bx("najbolje",best[key]+unit)}${bx("niz sada",r.cur)}${bx("najduži niz",r.best)}</div>`
+   +lineChart(ser,days)+`<div class="mut" style="font-size:12px"><span style="color:${color}">●</span> ${esc(pname(pid))} &nbsp; <span>- - -</span> prosjek grupe</div>`+extra}
+function h2h(a,b){let html="";
+  [[scores,"km"," km","Dokle?"],[dscores,"depth"," m","Dublje?"]].forEach(([list,key,unit,G])=>{const L=list.filter(valid),A=L.filter(s=>s.pid==a),B=L.filter(s=>s.pid==b);
+    const com=A.filter(x=>B.some(y=>y.day==x.day));let wa=0,wb=0,t=0,sa=0,sb=0;
+    com.forEach(x=>{const y=B.find(z=>z.day==x.day);sa+=x[key];sb+=y[key];if(x[key]>y[key])wa++;else if(x[key]<y[key])wb++;else t++});
+    html+=`<div style="margin:10px 0 4px"><b>${G}</b> <span class="mut">· ${com.length} zajedničkih dana</span></div>`;
+    if(!com.length){html+=`<div class="mut">Još nisu igrali isti dan.</div>`;return}
+    const tot=wa+wb+t;
+    html+=`<div class="h2h"><i style="width:${wa/tot*100}%;background:#f7c300"></i><i style="width:${t/tot*100}%;background:#9aa6a3"></i><i style="width:${wb/tot*100}%;background:#7ccdea"></i></div>
+    <div class="row" style="justify-content:space-between"><span><b>${esc(pname(a))}</b> ${wa}</span><span class="mut">${t} neriješeno</span><span>${wb} <b>${esc(pname(b))}</b></span></div>
+    <div class="mut" style="font-size:13px">prosjek: ${esc(pname(a))} ${Math.round(sa/com.length)}${unit} · ${esc(pname(b))} ${Math.round(sb/com.length)}${unit}</div>`});
+  return html}
+function renderProfile(){const p=players.find(x=>x.id==pmId);if(!p){$("pm").hidden=true;return}
+  $("pmt").textContent=p.name;const tc=trophyCounts(),o=players.filter(x=>x.id!=pmId);
+  $("pmb").innerHTML=`<div class="chips" style="font-size:16px;gap:6px;margin:12px 0 0"><span class="chip">🥇 dan: ${tc.d[pmId]||0}</span><span class="chip">🏆 tjedan: ${tc.w[pmId]||0}</span><span class="chip">👑 mjesec: ${tc.m[pmId]||0}</span></div>`
+   +gameBlock(pmId,scores,"km"," km","🚗 Dokle?","#f7c300",true)+gameBlock(pmId,dscores,"depth"," m","🤿 Dublje?","#7ccdea",false)
+   +`<h2>⚔️ Usporedi s…</h2><select id="pmo"><option value="">Odaberi igrača…</option>${o.map(x=>`<option value="${x.id}"${x.id==pmOther?" selected":""}>${esc(x.name)}</option>`).join("")}</select>`+(pmOther&&players.some(x=>x.id==pmOther)?h2h(pmId,pmOther):"")}
+function openPf(id){pmId=id;pmOther="";renderProfile();$("pm").hidden=false;$("pmb").parentNode.scrollTop=0}
+$("pmx").onclick=()=>{$("pm").hidden=true};$("pm").onclick=e=>{if(e.target.id=="pm")$("pm").hidden=true};
+$("pmb").onchange=e=>{if(e.target.id=="pmo"){pmOther=e.target.value;renderProfile()}};
+
+/* ===== period recap ===== */
+const PIC={day:["🥇","PRVAK DANA"],week:["🏆","PRVAK TJEDNA"],month:["👑","PRVAK MJESECA"],all:["💎","PRVAK SVIH VREMENA"]};
+function recapData(){const v=s=>players.some(p=>p.id==s.pid),a1=scores.filter(v).filter(inP),a2=dscores.filter(v).filter(inP);if(!a1.length&&!a2.length)return null;
+  const pts=comb(a1,a2),t=topP(pts),L=[];
+  if(t)L.push({i:PIC[per][0],h:PIC[per][1].charAt(0)+PIC[per][1].slice(1).toLowerCase(),t:t.ids.map(pname).join(" & ")+" · "+t.m+" bod."});
+  const b1=[...a1].sort((a,b)=>b.km-a.km)[0],b2=[...a2].sort((a,b)=>b.depth-a.depth)[0];
+  if(b1)L.push({i:"🚗",h:"Najdalji dan",t:pname(b1.pid)+" · "+b1.km+" km (#"+b1.day+")"});
+  if(b2)L.push({i:"🤿",h:"Najdublji dan",t:pname(b2.pid)+" · "+b2.depth+" m (#"+b2.day+")"});
+  const bot=a2.filter(s=>s.depth>=s.max);if(bot.length)L.push({i:"⚓",h:"Do dna",t:[...new Set(bot.map(s=>pname(s.pid)))].join(", ")+" ("+bot.length+"×)"});
+  const cnt={};a1.forEach(s=>s.ans.forEach(k=>{if(k!="🚧")(cnt[k]=cnt[k]||[]).push(s.pid)}));
+  const rk=Object.keys(cnt).sort((a,b)=>cnt[a].length-cnt[b].length)[0];
+  if(rk)L.push({i:rk,h:"Najrjeđi odgovor",t:A[rk].n+" · "+cnt[rk].length+"× ("+[...new Set(cnt[rk].map(pname))].join(", ")+")"});
+  const rr=players.map(p=>({p,b:Math.max(runs(scores.filter(valid),p.id).best,runs(dscores.filter(valid),p.id).best)})).sort((a,b)=>b.b-a.b)[0];
+  if(rr&&rr.b>1)L.push({i:"🔥",h:"Najduži niz (ukupno)",t:rr.p.name+" · "+rr.b+" "+dana(rr.b)});
+  L.push({i:"🎮",h:"Odigrano",t:(a1.length+a2.length)+" rezultata · "+new Set([...a1,...a2].map(s=>s.pid)).size+" igrača"});
+  return{lines:L,top:t}}
+function renderRecap(){const el=$("rcp");if(!el)return;$("rch").textContent="📰 Sažetak · "+plabel();const d=recapData();$("rcb").hidden=!d;
+  el.innerHTML=d?d.lines.map(l=>`<div class="rare"><span class="b">${l.i}</span><div><b>${esc(l.h)}</b><br>${esc(l.t)}</div></div>`).join(""):`<div class="mut">Nema rezultata za ovo razdoblje.</div>`}
+function recapItem(){const d=recapData();if(!d)return null;
+  const text=`📰 Dokle? + Dublje? · ${plabel()}\n`+d.lines.map(l=>`${l.i} ${l.h}: ${l.t}`).join("\n");
+  return{nm:d.top?d.top.ids.map(pname).join(" & "):"—",game:"B",icon:PIC[per][0],title:"Sažetak",head:PIC[per][1],big:d.top?d.top.m+" bod.":"",sub:plabel(),gif:null,text}}
+
+/* ===== weekly / monthly champion animation ===== */
+function periodWin(kind,force){const v=s=>players.some(p=>p.id==s.pid),A1=scores.filter(v),A2=dscores.filter(v),today=zd();
+  const kf=kind=="week"?wk:(d=>d.slice(0,7)),cur=kf(today);
+  const k=[...new Set([...A1,...A2].map(x=>kf(x.sd)))].filter(x=>force?x<=cur:x<cur).sort().pop();if(!k)return null;
+  if(!force){const prev=kind=="week"?wk(addDays(today,-7)):(()=>{const d=dkey(today);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7)})();if(k!=prev)return null}
+  const a1=A1.filter(x=>kf(x.sd)==k),a2=A2.filter(x=>kf(x.sd)==k),pts=comb(a1,a2),t=topP(pts);if(!t)return null;
+  const label=kind=="week"?fmt(k,{day:"numeric",month:"short"})+" – "+fmt(addDays(k,6),{day:"numeric",month:"short"}):fmt(k+"-01",{month:"long",year:"numeric"});
+  return{kind,key:k,ids:t.ids,m:t.m,pts,label}}
+function showPeriod(d,force){if(!d)return false;const key="P"+d.kind+d.key;if(!force&&winSeen(key))return false;
+  const one=d.ids.length==1,salt=parseInt(d.key.replace(/\D/g,"").slice(-6))||0;
+  $("wsign").textContent="Dokle? + Dublje?";
+  $("wlab").textContent=(d.kind=="week"?(one?"PRVAK TJEDNA":"PRVACI TJEDNA"):(one?"PRVAK MJESECA":"PRVACI MJESECA"));
+  setWimg(slotUrl("champion",salt)||slotUrl("first",salt));
+  $("wname").textContent=d.ids.map(pname).join(" & ");
+  $("wsub").textContent=d.label+(one?"":" · neriješeno");
+  const rest=Object.entries(d.pts).filter(([id,m])=>m<d.m&&players.some(p=>p.id==id)).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("wrun").innerHTML=rest.map(([id,m])=>{const pl=1+Object.values(d.pts).filter(x=>x>m).length;return `<div>${["","🥇","🥈","🥉"][pl]||pl+"."} ${esc(pname(id))} · ${m} bod.</div>`}).join("");
+  const sc=$("wscore"),top=d.m,unit=" bod.";cancelAnimationFrame(wcnt);
+  if(calmMotion())sc.textContent=top+unit;
+  else{sc.textContent="0"+unit;setTimeout(()=>{const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1200);sc.textContent=Math.round(top*(1-Math.pow(1-k,3)))+unit;if(k<1)wcnt=requestAnimationFrame(f)})(t0)},1150)}
+  const el=$("win");el.hidden=false;el.classList.remove("on");void el.offsetWidth;el.classList.add("on");wfx("D");
+  clearTimeout(wtm);wtm=setTimeout(hideWin,10000);if(!force)winMark(key);return true}
+function maybePeriod(){const m=periodWin("month");if(m&&showPeriod(m,false)){const w=periodWin("week");if(w)winMark("P"+w.kind+w.key);return true}
+  return showPeriod(periodWin("week"),false)}
+
+/* ===== clicks: profile, reaction to a result, recap share ===== */
+document.addEventListener("click",e=>{const t=e.target,pf=t.closest&&t.closest("[data-pf]");
+  if(pf){e.preventDefault();openPf(pf.dataset.pf);return}
+  const rl=t.closest&&t.closest("[data-rxt]");
+  if(rl){e.preventDefault();const[pid,desc]=rl.dataset.rxt.split("|");rxCtx={pid,desc};renderShare();$("shm").hidden=false;
+    setTimeout(()=>{renderRx();$("rxp").value=pid;if($("rxp").value!=pid)$("rxp").value="";$("rxh").scrollIntoView&&$("rxh").scrollIntoView({block:"start"})},0);return}
+  const rs=t.dataset&&t.dataset.rcs;if(rs){const it=recapItem();if(it)doShare(it,rs)}});
 setGame("D");all();load();setInterval(load,60000);
 </script></body></html>
