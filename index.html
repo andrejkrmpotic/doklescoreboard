@@ -115,6 +115,14 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 .h2h{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0;background:#ffffff18}
 #pm{position:fixed;inset:0;background:#000c;backdrop-filter:blur(3px);z-index:45;display:flex;align-items:flex-end;justify-content:center}#pm[hidden]{display:none}
 #pm h2{margin:14px 0 6px}
+.rxg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rxt{background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;color:inherit;min-width:0}
+.rxt img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#0006}
+.rxt span{display:block;font-size:12px;padding:5px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rp{position:fixed;inset:0;background:#000d;backdrop-filter:blur(3px);z-index:50;display:flex;align-items:flex-end;justify-content:center}#rp[hidden]{display:none}
+#rv{position:fixed;inset:0;z-index:70;background:radial-gradient(900px 600px at 50% 25%,#3a4a44,#0c1012);display:flex;align-items:center;justify-content:center;padding:16px}#rv[hidden]{display:none}
+.rvb{text-align:center;max-width:520px;width:100%}#rvi{width:100%;max-height:60vh;object-fit:contain;border-radius:16px}
+#rvt{font-size:clamp(22px,6vw,32px);font-weight:800;margin:14px 0;overflow-wrap:anywhere}
 </style></head><body><main>
 <div class="sign" id="st">Dokle?</div>
 <div class="sub" id="sub">Ljestvica · Vukovar → Dubrovnik</div>
@@ -184,10 +192,18 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 </details>
 <p style="text-align:center"><a href="#" id="unlock" class="mut">🔒 Admin</a> &nbsp;·&nbsp; <a href="#" id="replay" class="mut">🏆 Ponovi pobjednika</a></p></main>
 <div id="win" hidden><canvas id="wcv"></canvas><div class="wbox"><div class="sign" id="wsign"></div><div class="wlab" id="wlab"></div><img id="wimg" alt=""><div class="wname" id="wname"></div><div class="wscore" id="wscore"></div><div class="wsub" id="wsub"></div><div class="wrun" id="wrun"></div><div class="wskip">Dodirni za nastavak</div></div></div>
+<div id="rp" hidden><div class="shc"><div class="shh"><span id="rpt">Reakcija</span><button id="rpx">✕</button></div>
+<img id="rpi" alt="" style="width:100%;max-height:44vh;object-fit:contain;border-radius:12px;margin-top:12px;background:#0006">
+<input id="rpm" maxlength="140" aria-label="Poruka" style="margin-top:10px">
+<div class="row" style="margin-top:10px"><button class="btn" id="rps" style="flex:1;padding:13px">📤 Pošalji u WhatsApp</button></div>
+<div class="row" style="margin-top:8px"><button class="btn g" id="rpl" style="flex:1">🔗 Pošalji kao link</button><button class="btn g" id="rpd" style="flex:1">⬇️ Spremi GIF</button></div>
+<div id="rpst" class="mut" style="margin-top:8px;font-size:13px;min-height:1.2em"></div>
+<p class="mut" style="font-size:12px;margin:6px 0 0">Ako se GIF u WhatsAppu vidi kao nepomična slika, upotrijebi „Pošalji kao link“: prijatelj dodirne link i vidi animaciju.</p></div></div>
+<div id="rv" hidden><div class="rvb"><img id="rvi" alt=""><div id="rvt"></div><button class="btn" id="rvx" style="padding:12px 22px">Otvori ljestvicu</button></div></div>
 <div id="pm" hidden><div class="shc"><div class="shh"><span id="pmt">Profil</span><button id="pmx">✕</button></div><div id="pmb"></div></div></div>
 <button id="shb">PODIJELI ➜</button>
 <div id="shm" hidden><div class="shc"><div class="shh"><span>Podijeli ➜ WhatsApp</span><button id="shx">✕</button></div>
-<select id="sp" style="margin:10px 0"></select><div id="shl"></div><h2 id="rxh" style="margin:14px 0 4px">😈 Reakcije</h2><p class="mut" style="margin:0 0 8px;font-size:13px">Pošalji prijatelju smiješan GIF kao reakciju na njegov rezultat: odaberi tko je meta (neobavezno), pa dodirni GIF. Otvorit će se WhatsApp.</p><select id="rxp" style="margin-bottom:8px"></select><div class="row" id="rxb"></div><div id="shs" class="mut" style="margin-top:6px"></div></div></div>
+<select id="sp" style="margin:10px 0"></select><div id="shl"></div><h2 id="rxh" style="margin:14px 0 4px">😈 Reakcije</h2><p class="mut" style="margin:0 0 8px;font-size:13px">Pošalji prijatelju smiješan GIF kao reakciju. <b>1)</b> Odaberi tko je meta (neobavezno). <b>2)</b> Dodirni GIF da ga vidiš. <b>3)</b> Dodirni „Pošalji u WhatsApp“.</p><select id="rxp" style="margin-bottom:8px"></select><div class="rxg" id="rxb"></div><div id="shs" class="mut" style="margin-top:6px"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const A={"🚶":{n:"Pješice",km:12,c:"#8b6b4e"},"🚲":{n:"Bajs",km:30,c:"#e03040"},"🚆":{n:"HŽ",km:54,c:"#1f6fd0"},"🚌":{n:"Čazmatrans",km:84,c:"#f28a00"},"🚗":{n:"Rimac Robotaxi",km:120,c:"#1c8a4f"},"⚡":{n:"HT optika",km:150,c:"#e20074"},"🚁":{n:"Milanovićev helikopter",km:220,c:"#c8102e"},"🚧":{n:"Radovi na cesti",km:0,c:"#f7c300"}};
@@ -286,7 +302,7 @@ async function load(){
   scores=sc.data.map(r=>({pid:r.player_id,day:r.day,km:r.km,from:r.from_city,to:r.to_city,pct:r.pct,ans:r.ans,sd:r.sd,ts:Date.parse(r.created_at)}));
   dscores=(ds.data||[]).map(r=>({pid:r.player_id,day:r.day,depth:r.depth,max:r.max_depth,res:r.result,sd:r.sd}));
   all();
-  if(!loadedOnce){loadedOnce=true;try{await glP}catch(e){}afterWin=()=>maybeWin(curG);if(!maybePeriod()){afterWin=null;maybeWin(curG)}}
+  if(!loadedOnce){loadedOnce=true;try{await glP}catch(e){}if($("rv").hidden){afterWin=()=>maybeWin(curG);if(!maybePeriod()){afterWin=null;maybeWin(curG)}}}
 }
 $("go").onclick=async()=>{
   const m=$("msg");m.className="";m.textContent="";
@@ -587,7 +603,7 @@ function card(it){return new Promise(res=>{const c=document.createElement("canva
 const SLOT_ALIAS={first:"first",prvi:"first",second:"second",drugi:"second",third:"third",treci:"third",last:"last",zadnji:"last",bottom:"bottom",dno:"bottom",champion:"champion",prvak:"champion",streak:"streak",niz:"streak"};
 const SEED=Math.floor(Math.random()*1e6),enc=encodeURIComponent;
 const slotOfFile=f=>SLOT_ALIAS[norm(f.replace(/\.gif$/i,"")).replace(/[\s_\-]*\(?\d*\)?$/,"")]||null;
-const RXD=["Bjezim","Lagano","Ozbiljno","Placem","Slavlje"].map(n=>n+".gif");
+const RXD=["Bjezim","Helikopter","Lagano","Ne mozes me stici","Opet sam zadnji","Ozbiljno","Placem","Rezultat odbijen","Slavlje","Vec sam u Dubrovniku"].map(n=>n+".gif");
 const rxName=f=>decodeURIComponent(f.split("/").pop()).replace(/\.gif$/i,"").replace(/[_-]+/g," ").trim();
 let GL={slots:{},rx:[]},rxCtx=null;
 const glFallback=()=>{GL={slots:{first:["gifs/first.gif"],second:["gifs/second.gif"],third:["gifs/third.gif"]},rx:RXD.map(n=>"reactions/"+enc(n))}};
@@ -602,9 +618,9 @@ async function loadGifs(){glFallback();let c=null,fresh=false;
   GL.rx.sort((x,y)=>rxName(x).localeCompare(rxName(y)));renderRx();renderShare()}
 function renderRx(){const me=$("sp").value,sel=$("rxp");if(!sel)return;let k=sel.value;
   sel.innerHTML=`<option value="">Tko je meta? (neobavezno)</option>`+players.filter(p=>p.id!=me).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");sel.value=k;
-  $("rxb").innerHTML=GL.rx.length?GL.rx.map(f=>`<button class="btn g" data-rx="${esc(f)}">🎞 ${esc(rxName(f))}</button>`).join(""):`<div class="mut">Još nema reakcija. Dodaj GIF-ove u mapu <b>gifs</b> ili <b>reactions</b> na GitHubu.</div>`}
-$("rxb").onclick=e=>{const f=e.target.dataset&&e.target.dataset.rx;if(!f)return;const p=players.find(x=>x.id==$("rxp").value),nm=rxName(f),c=rxCtx&&p&&rxCtx.pid==p.id?" ("+rxCtx.desc+")":"";
-  doShare({text:p?p.name+c+": "+nm+"!":nm+"!",gif:f},"gif")};
+  $("rxb").innerHTML=GL.rx.length?GL.rx.map(f=>`<button class="rxt" data-rx="${esc(f)}"><img loading="lazy" src="${esc(f)}" alt=""><span>${esc(rxName(f))}</span></button>`).join(""):`<div class="mut">Još nema reakcija. Dodaj GIF-ove u mapu <b>gifs</b> ili <b>reactions</b> na GitHubu.</div>`}
+$("rxb").onclick=e=>{const b=e.target.closest&&e.target.closest("[data-rx]");if(!b)return;const f=b.dataset.rx,p=players.find(x=>x.id==$("rxp").value),nm=rxName(f),c=rxCtx&&p&&rxCtx.pid==p.id?" ("+rxCtx.desc+")":"";
+  openRp(f,p?p.name+c+": "+nm+"!":nm+"!")};
 const glP=loadGifs();
 async function doShare(it,kind){const text=it.text,st=$("shs");st.textContent="";let files=[];
   try{if(kind=="img")files=[new File([await card(it)],"dokle.png",{type:"image/png"})];
@@ -616,7 +632,7 @@ async function doShare(it,kind){const text=it.text,st=$("shs");st.textContent=""
 $("shb").onclick=()=>{renderShare();$("shm").hidden=false};$("shx").onclick=()=>{$("shm").hidden=true;rxCtx=null};
 $("shm").onclick=e=>{if(e.target.id=="shm"){$("shm").hidden=true;rxCtx=null}};
 $("sp").onchange=()=>{try{localStorage.setItem("dokle_me",$("sp").value)}catch(e){}renderShare()};
-$("shl").onclick=e=>{const v=e.target.dataset&&e.target.dataset.sh;if(!v)return;const[i,k]=v.split("|");doShare(shItems[+i],k)};
+$("shl").onclick=e=>{const v=e.target.dataset&&e.target.dataset.sh;if(!v)return;const[i,k]=v.split("|");const it=shItems[+i];if(k=="gif")openRp(it.gif,it.text);else doShare(it,k)};
 
 /* ===== trend charts ===== */
 const PCOL=["#f7c300","#e03040","#1f6fd0","#22c55e","#a855f7","#f28a00","#22d3ee","#ec4899"];
@@ -727,5 +743,31 @@ document.addEventListener("click",e=>{const t=e.target,pf=t.closest&&t.closest("
   if(rl){e.preventDefault();const[pid,desc]=rl.dataset.rxt.split("|");rxCtx={pid,desc};renderShare();$("shm").hidden=false;
     setTimeout(()=>{renderRx();$("rxp").value=pid;if($("rxp").value!=pid)$("rxp").value="";$("rxh").scrollIntoView&&$("rxh").scrollIntoView({block:"start"})},0);return}
   const rs=t.dataset&&t.dataset.rcs;if(rs){const it=recapItem();if(it)doShare(it,rs)}});
+
+/* ===== reaction preview sheet + shareable link ===== */
+const BASE=location.origin+location.pathname;
+const rxLink=(gif,text)=>BASE+"?r="+enc(gif)+"&t="+enc(text);
+let rpCur=null,rpFile=null,rpState="loading";
+function openRp(f,text){rpCur={f};rpFile=null;rpState="loading";
+  $("rpt").textContent=rxName(f);$("rpi").src=f;$("rpm").value=text||rxName(f)+"!";$("rpst").textContent="";$("rp").hidden=false;
+  /* download the GIF NOW, so the share can start instantly when the button is tapped (phones refuse a share that starts after a wait) */
+  fetch(f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(!rpCur||rpCur.f!=f)return;rpFile=new File([b],decodeURIComponent(f.split("/").pop()),{type:"image/gif"});rpState="ok"}).catch(()=>{if(rpCur&&rpCur.f==f)rpState="fail"})}
+const rpText=()=>$("rpm").value.trim()||rxName(rpCur.f)+"!";
+function rpLink(){const t=rpText();window.open("https://wa.me/?text="+enc(t+"\n"+rxLink(rpCur.f,t)),"_blank")}
+$("rps").onclick=()=>{if(!rpCur)return;const st=$("rpst");
+  if(rpState=="loading"){st.textContent="Učitavam GIF… dodirni ponovno za sekundu.";return}
+  if(rpState=="ok"&&navigator.canShare&&navigator.canShare({files:[rpFile]})){
+    navigator.share({files:[rpFile],text:rpText()}).catch(e=>{if(e&&e.name!="AbortError")st.textContent="Dijeljenje nije uspjelo — probaj „Pošalji kao link“."});return}
+  st.textContent="Ovaj uređaj ne može poslati GIF datoteku — šaljem link.";rpLink()};
+$("rpl").onclick=()=>{if(rpCur)rpLink()};
+$("rpd").onclick=()=>{if(!rpCur)return;const a=document.createElement("a");a.href=rpFile?URL.createObjectURL(rpFile):rpCur.f;a.download=decodeURIComponent(rpCur.f.split("/").pop());document.body.appendChild(a);a.click();a.remove();
+  $("rpst").textContent="Spremljeno. Ako se ništa nije preuzelo: dugo dodirni GIF iznad i odaberi „Spremi“. Zatim ga u WhatsAppu priloži iz galerije."};
+$("rpx").onclick=()=>{$("rp").hidden=true};$("rp").onclick=e=>{if(e.target.id=="rp")$("rp").hidden=true};
+/* the friend who taps a reaction link sees the animated GIF full screen */
+function openViewer(){const q=new URLSearchParams(location.search),g=q.get("r");
+  if(!g||g.includes("..")||!/^(gifs|reactions)\/[^\/\\?#]+\.gif$/i.test(g))return;
+  $("rvi").src=g;$("rvt").textContent=(q.get("t")||"").slice(0,140);$("rv").hidden=false}
+$("rvx").onclick=()=>{$("rv").hidden=true;try{history.replaceState(null,"",BASE)}catch(e){}};
+openViewer();
 setGame("D");all();load();setInterval(load,60000);
 </script></body></html>
