@@ -116,6 +116,14 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 #pm{position:fixed;inset:0;background:#000c;backdrop-filter:blur(3px);z-index:45;display:flex;align-items:flex-end;justify-content:center}#pm[hidden]{display:none}
 #pm h2{margin:14px 0 6px}
 .stsc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cal{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr));gap:3px;align-items:stretch}
+.calh{font-size:10px;color:var(--mut);text-align:center}.calw{font-size:10px;color:var(--mut);display:flex;align-items:center}
+.calc{position:relative;height:44px;border-radius:7px;border:1px dashed #ffffff2e;background:none;padding:0;display:flex;overflow:hidden;color:inherit;cursor:pointer;font:inherit}
+.calc.no{border:1px solid #ffffff0d;opacity:.4;cursor:default}
+.calc i{position:absolute;top:2px;left:4px;font-size:9px;font-style:normal;z-index:1;opacity:.85}
+.calc b{flex:1;display:flex;align-items:center;justify-content:center;font-size:16px;padding-top:7px}
+.calc b.w{box-shadow:inset 0 0 0 2px #ffffffd9}.calc b.nb{color:#9aa6a3;font-weight:400;font-size:13px}
+.calc.sel{outline:2px solid #fff;outline-offset:1px}
 .stsv{cursor:pointer}.stsv text{font-family:inherit}
 .stl{display:flex;gap:8px;flex-wrap:wrap}.stl label{flex:1;min-width:130px;font-size:12px;color:var(--mut)}.stl select{margin-top:4px;color:var(--fg,#f2f2ee)}
 .stt{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
@@ -160,7 +168,8 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 <div class="card"><h2>🎯 Kako stojim</h2><div id="stsum"></div></div>
 <div class="card"><h2>📈 Povijest rezultata</h2><div class="tabs" id="sta"></div><div class="stsc" id="stch"></div><div class="chips" id="stlg" style="margin:6px 0"></div><div id="stdt" style="font-size:14px;line-height:1.6"></div></div>
 <div class="card"><h2>📊 Prosjeci kroz vrijeme</h2><div class="tabs" id="stb"></div><div class="stsc" id="stbar"></div><div id="stbn" style="font-size:14px;line-height:1.6;margin-top:6px"></div></div>
-<div class="card"><h2>🏅 Mjesto po danima</h2><div class="stsc" id="strk"></div><div id="strn" class="mut" style="font-size:13px;margin-top:6px"></div><div id="strd" style="font-size:14px;line-height:1.6;margin-top:6px"></div></div>
+<div class="card"><h2>🏅 Mjesto po danima</h2><div id="strs"></div><div id="strc" style="margin-top:14px"></div><div id="strn" class="mut" style="font-size:12px;margin:6px 0"></div><div id="strd" style="font-size:14px;line-height:1.6;margin:8px 0 16px"></div>
+<div style="font-weight:700">Forma · prosjek zadnjih 7 dana</div><div class="mut" style="font-size:12px;margin:2px 0 4px">100 = pobjednik dana, 0 = zadnji. Što je crta viša, to bolje.</div><div class="stsc" id="strk"></div></div>
 </div>
 <div id="gD">
 <div class="card"><div class="modes" id="modes"></div>
@@ -679,6 +688,9 @@ function pill(v,a,lab){if(v==null||a==null||!a)return"";const p=(v-a)/a*100,up=p
 function pStat(L,key,pid){const my=L.filter(s=>s.pid==pid).sort((a,b)=>a.day-b.day);if(!my.length)return null;
   const vals=my.map(s=>s[key]);let wn=0;my.forEach(s=>{if(s[key]>=Math.max(...L.filter(x=>x.day==s.day).map(x=>x[key])))wn++});
   return{my,n:my.length,all:avgA(vals),l7:avgA(vals.slice(-7)),last:my[my.length-1],best:Math.max(...vals),worst:Math.min(...vals),wins:wn,streak:runs(L,pid).best}}
+function smoothPath(pts,y0,y1){if(pts.length<2)return pts.length?`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`:"";const cl=y=>Math.max(y0,Math.min(y1,y));let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${cl(p1[1]+(p2[1]-p0[1])/6).toFixed(1)},${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${cl(p2[1]-(p3[1]-p1[1])/6).toFixed(1)},${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}return d}
 function chart2(series,days,sdOf,o){o=o||{};const n=days.length,fit=n<=34,W=fit?360:n*11+52,H=o.h||210,Lm=40,Rm=12,T=12,B=30;
   const vals=series.flatMap(x=>x.v).filter(v=>v!=null);if(!vals.length||!n)return null;
   let lo=Math.min(...vals),hi=Math.max(...vals);if(o.lo!=null)lo=o.lo;if(o.hi!=null)hi=o.hi;if(lo==hi){lo-=1;hi+=1}
@@ -688,14 +700,15 @@ function chart2(series,days,sdOf,o){o=o||{};const n=days.length,fit=n<=34,W=fit?
   ticks.forEach(t=>{g+=`<line x1="${Lm}" y1="${Y(t).toFixed(1)}" x2="${W-Rm}" y2="${Y(t).toFixed(1)}" stroke="#ffffff1a"/><text x="${Lm-5}" y="${(Y(t)+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#9aa6a3">${Math.round(t)}</text>`});
   const step=Math.max(1,Math.ceil(n/Math.max(1,Math.floor((W-Lm-Rm)/40))));
   for(let i=0;i<n;i+=step)g+=`<text x="${X(i).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="9.5" fill="#9aa6a3">${sdShort(sdOf[days[i]])}</text>`;
-  series.forEach(x=>{let d="",pen=false;x.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" ";pen=true});
+  series.forEach(x=>{let d="",pen=false;if(x.smooth){const segs=[];let cur=[];x.v.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[];return}cur.push([X(i),Y(v)])});if(cur.length)segs.push(cur);d=segs.map(sp=>smoothPath(sp,T,H-B)).join(" ")}else x.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" ";pen=true});
     g+=`<path d="${d}" fill="none" stroke="${x.c}" stroke-width="${x.w||2}" stroke-linejoin="round" ${x.dash==1?'stroke-dasharray="6 4"':x.dash==2?'stroke-dasharray="2 4"':""} opacity="${x.op||1}"/>`;
-    if(x.dots)x.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${n>40?2:3.2}" fill="${x.c}"/>`})});
+    if(x.dots)x.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${n>40?2:3.2}" fill="${x.c}"/>`});
+    if(x.endDot){let li=-1;x.v.forEach((v,i)=>{if(v!=null)li=i});if(li>=0)g+=`<circle cx="${X(li).toFixed(1)}" cy="${Y(x.v[li]).toFixed(1)}" r="4.5" fill="${x.c}" stroke="#20282c" stroke-width="1.5"/>`}});
   return`<svg class="stsv" data-k="${o.k}" data-w="${W}" data-l="${Lm}" data-r="${Rm}" data-n="${n}" data-h="${H}" viewBox="0 0 ${W} ${H}" style="width:${fit?"100%":W+"px"};max-width:none;display:block">${g}</svg>`}
 const lastIdx=v=>{let i=v.length-1;while(i>0&&v[i]==null)i--;return i};
 function stShow(k,i,mark){const c=stCtx[k],box=$(k=="h"?"stdt":"strd");if(!c||!box)return;i=Math.max(0,Math.min(c.days.length-1,i));const d=c.days[i];
   let h=`<b>#${d} · ${fmt(c.sdOf[d],{weekday:"short",day:"numeric",month:"short"})}</b>`;
-  c.ents.forEach(e=>{const v=e.v[i],av=e.avg?e.avg[i]:null;
+  if(c.det){c.ents.forEach(e=>{h+=c.det(e,i)})}else c.ents.forEach(e=>{const v=e.v[i],av=e.avg?e.avg[i]:null;
     h+=`<div><span style="color:${e.c}">●</span> ${esc(e.name)}: ${v==null?'<span class="mut">nije igrao/la</span>':"<b>"+c.fv(v)+"</b>"}${v!=null&&av!=null?" "+pill(v,av,c.al+" "+r0(av)+c.unit):""}</div>`});
   if(c.grp&&c.grp[i]!=null)h+=`<div><span style="color:${STG}">●</span> Grupa (prosjek dana): <b>${r0(c.grp[i])}${c.unit}</b></div>`;
   box.innerHTML=h;
@@ -771,21 +784,46 @@ function stBars(L,key,unit,col,A,B){const W=stBar=="week",all=L.map(s=>s.sd).sor
     h+=`<div>📌 Zadnji ${nm} (${lab(li)}): <b>${r0(va[li])}${unit}</b></div>${idx.length>1?`<div class="chips" style="gap:6px;margin:2px 0 6px">${pill(va[li],va[idx[idx.length-2]],"u odnosu na prethodni "+nm)}</div>`:""}`;
     const bi=va.indexOf(mxA);h+=`<div>🏅 Najbolji ${nm}: ${lab(bi)} · <b>${r0(mxA)}${unit}</b></div>`}
   h+=`<div class="mut" style="font-size:12px">Isprekidana crta = ukupni prosjek (${esc(pname(stPid))}: ${r0(A.all)}${unit}).</div>`;$("stbn").innerHTML=h;const sc=$("stbar");sc.scrollLeft=sc.scrollWidth}
-function stRank(L,key,col,A,B){const days=stRange=="all"?lastDays(L,9999):lastDays(L,+stRange),sdOf={};L.forEach(s=>{sdOf[s.day]=s.sd});
-  let mxN=2;days.forEach(d=>{mxN=Math.max(mxN,L.filter(s=>s.day==d).length)});
-  const rk=pid=>days.map(d=>{const rows=L.filter(s=>s.day==d),me=rows.find(s=>s.pid==pid);return me?1+rows.filter(s=>s[key]>me[key]).length:null});
-  const ra=rk(stPid),rb=B?rk(stVs):null,ser=[{c:col,v:ra,dots:true,w:2.2}];if(rb)ser.push({c:STB,v:rb,dots:true,w:2.2});
-  const ticks=[];for(let i=1;i<=mxN;i++)ticks.push(i);
-  const svg=chart2(ser,days,sdOf,{k:"r",inv:true,fixed:true,lo:1,hi:mxN,ticks,h:60+mxN*34});$("strk").innerHTML=svg||'<div class="mut">Još nema podataka.</div>';
-  const ents=[{name:pname(stPid),c:col,v:ra}];if(rb)ents.push({name:pname(stVs),c:STB,v:rb});
-  stCtx.r={days,sdOf,ents,grp:null,unit:"",fv:v=>v+". mjesto",al:""};
-  const av=a=>{const x=a.filter(v=>v!=null);return x.length?avgA(x).toFixed(1):"—"},w1=a=>a.filter(v=>v==1).length;
-  if(svg){stShow("r",lastIdx(ra),true);$("strk").scrollLeft=$("strk").scrollWidth}
-  $("strn").innerHTML=`1. mjesto = najbolji toga dana. ${esc(pname(stPid))}: prosječno mjesto <b>${av(ra)}</b>, ${w1(ra)}× prvi${rb?` · ${esc(pname(stVs))}: <b>${av(rb)}</b>, ${w1(rb)}× prvi`:""}.`}
+const PLC=(p,n)=>p==1?["#f7c300","#1a1400"]:p==2?["#c9cdd1","#1c1f22"]:p==3?["#cd7f32","#1f1305"]:(n>=4&&p==n)?["#5b2d33","#f6d2d6"]:["#3a4348","#d5dcd9"];
+function calSel(dn){document.querySelectorAll("#strc .calc.sel").forEach(x=>x.classList.remove("sel"));const el=document.querySelector('#strc [data-cal="'+dn+'"]');if(el)el.classList.add("sel")}
+function stRank(L,key,col,A,B){const unit=stG=="D"?" km":" m";
+  const days=stRange=="all"?lastDays(L,9999):lastDays(L,+stRange),sdOf={},dayOf={};L.forEach(s=>{sdOf[s.day]=s.sd;dayOf[s.sd]=s.day});
+  const info={};days.forEach(d=>{const rows=L.filter(s=>s.day==d);info[d]={n:rows.length,rows}});
+  const rk=(pid,d)=>{const I=info[d];if(!I)return null;const me=I.rows.find(s=>s.pid==pid);return me?{p:1+I.rows.filter(s=>s[key]>me[key]).length,n:I.n,v:me[key]}:null};
+  const ps=[{pid:stPid,c:col,name:pname(stPid)}];if(B)ps.push({pid:stVs,c:STB,name:pname(stVs)});
+  ps.forEach(q=>{q.r=days.map(d=>rk(q.pid,d))});
+  /* 1) fair stacked bars (share of days) */
+  const seg=["#f7c300","#c9cdd1","#cd7f32","#4a5459"],ink=["#1a1400","#1c1f22","#1f1305","#d5dcd9"];
+  $("strs").innerHTML=`<div style="display:flex;gap:14px">`+ps.map(q=>{const pl=q.r.filter(Boolean),tot=pl.length,c=[0,0,0,0];pl.forEach(r=>c[Math.min(r.p,4)-1]++);
+    const avg=tot?pl.reduce((x,r)=>x+r.p,0)/tot:null,last=pl.filter(r=>r.n>=3&&r.p==r.n).length,pc=n=>tot?Math.round(n/tot*100):0;
+    const bar=c.map((n,i)=>n?`<div style="width:${n/tot*100}%;background:${seg[i]};color:${ink[i]};font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">${n/tot>.1?n:""}</div>`:"").join("");
+    return`<div style="flex:1;min-width:0"><div style="color:${q.c};font-weight:700;margin-bottom:5px">${esc(q.name)}</div><div style="display:flex;height:16px;border-radius:8px;overflow:hidden;background:#ffffff14">${bar}</div>
+    <div style="font-size:12.5px;line-height:1.75;margin-top:6px"><div>Prosječno mjesto <b>${avg==null?"—":avg.toFixed(1)}</b></div><div>1. mjesto <b>${c[0]}×</b> <span class="mut">(${pc(c[0])}%)</span></div><div>Na podiju <b>${c[0]+c[1]+c[2]}×</b> <span class="mut">(${pc(c[0]+c[1]+c[2])}%)</span></div><div>Zadnji <b>${last}×</b></div></div></div>`}).join("")+`</div>`
+    +`<div class="chips" style="margin-top:4px;gap:8px">${["1.","2.","3.","4. i dalje"].map((l,i)=>`<span class="chip" style="font-size:11px"><span style="color:${seg[i]}">■</span> ${l}</span>`).join("")}<span class="chip" style="font-size:11px"><span style="color:#8a4550">■</span> zadnji toga dana</span><span class="chip" style="font-size:11px">širina = udio dana</span></div>`;
+  /* 2) calendar */
+  const firstSd=sdOf[days[0]],lastSd=sdOf[days[days.length-1]],endMon=wk(lastSd);let startMon=wk(firstSd);const cap=addDays(endMon,-7*15),capped=startMon<cap;if(capped)startMon=cap;
+  let h=`<div class="cal"><div></div>`+["Po","Ut","Sr","Če","Pe","Su","Ne"].map(x=>`<div class="calh">${x}</div>`).join("");
+  for(let m=startMon;m<=endMon;m=addDays(m,7)){h+=`<div class="calw">${sdShort(m)}</div>`;
+    for(let k=0;k<7;k++){const d=addDays(m,k),dn=dayOf[d],ix=dn!=null?days.indexOf(dn):-1;
+      if(ix<0){h+=`<div class="calc no"><i>${+d.slice(8)}</i></div>`;continue}
+      const cs=ps.map(q=>q.r[ix]),win=cs.length==2&&cs[0]&&cs[1]&&cs[0].p!=cs[1].p?(cs[0].p<cs[1].p?0:1):-1;
+      const half=(r,j)=>r?`<b style="background:${PLC(r.p,r.n)[0]};color:${PLC(r.p,r.n)[1]}" class="${win==j?"w":""}">${r.p}</b>`:`<b class="nb">–</b>`;
+      const lab=sdShort(d)+" "+ps.map((q,j)=>q.name+": "+(cs[j]?cs[j].p+". mjesto":"nije igrao/la")).join(", ");
+      h+=`<button class="calc" data-cal="${dn}" aria-label="${esc(lab)}"><i style="color:${cs[0]?PLC(cs[0].p,cs[0].n)[1]:"#9aa6a3"}">${+d.slice(8)}</i>${cs.map(half).join("")}</button>`}}
+  $("strc").innerHTML=h+`</div>`;
+  $("strn").textContent=(capped?"Prikazano zadnjih 16 tjedana. ":"")+(B?"Svaki dan je podijeljen: lijevo "+ps[0].name+", desno "+ps[1].name+"; bijeli okvir = bolji toga dana. ":"")+"Dodirni dan za detalje.";
+  /* 3) smooth form line (higher = better) */
+  const sc=q=>q.r.map(r=>r&&r.n>1?(r.n-r.p)/(r.n-1)*100:null);
+  const form=q=>{const v=sc(q);return v.map((_,i)=>{const w=v.slice(Math.max(0,i-6),i+1).filter(x=>x!=null);return w.length?avgA(w):null})};
+  const svg=chart2(ps.map(q=>({c:q.c,v:form(q),smooth:true,w:3,endDot:true})),days,sdOf,{k:"r",fixed:true,lo:0,hi:100,ticks:[0,50,100],h:170});
+  $("strk").innerHTML=svg||'<div class="mut">Još nema podataka.</div>';
+  stCtx.r={days,sdOf,unit,ents:ps.map(q=>({name:q.name,c:q.c,r:q.r})),det:(e,i)=>{const r=e.r[i];return`<div><span style="color:${e.c}">●</span> ${esc(e.name)}: ${r?`<b>${r.p}. mjesto</b> od ${r.n} <span class="mut">(${r.v}${unit})</span>`:'<span class="mut">nije igrao/la</span>'}</div>`}};
+  const li=lastIdx(ps[0].r.map(r=>r?1:null));stShow("r",li,!!svg);calSel(days[li])}
 $("gS").addEventListener("click",e=>{const t=e.target,b=t.closest&&t.closest("[data-stg],[data-str],[data-sta],[data-stb]");
   if(b){if(b.dataset.stg)stG=b.dataset.stg;if(b.dataset.str)stRange=b.dataset.str;if(b.dataset.sta)stAvg=b.dataset.sta;if(b.dataset.stb)stBar=b.dataset.stb;renderStats();return}
-  const sv=t.closest&&t.closest(".stsv");if(sv){const r=sv.getBoundingClientRect(),W=+sv.dataset.w,Lm=+sv.dataset.l,Rm=+sv.dataset.r,n=+sv.dataset.n,x=(e.clientX-r.left)/r.width*W;
-    stShow(sv.dataset.k,n<2?0:Math.round((x-Lm)/(W-Lm-Rm)*(n-1)),true)}});
+  const cb=t.closest&&t.closest("[data-cal]");if(cb){const dn=+cb.dataset.cal,c=stCtx.r;if(c){stShow("r",c.days.indexOf(dn),true);calSel(dn)}return}
+  const sv=t.closest&&t.closest(".stsv");if(sv){const r=sv.getBoundingClientRect(),W=+sv.dataset.w,Lm=+sv.dataset.l,Rm=+sv.dataset.r,n=+sv.dataset.n,x=(e.clientX-r.left)/r.width*W,i=n<2?0:Math.max(0,Math.min(n-1,Math.round((x-Lm)/(W-Lm-Rm)*(n-1))));
+    stShow(sv.dataset.k,i,true);if(sv.dataset.k=="r"&&stCtx.r)calSel(stCtx.r.days[i])}});
 $("stp").onchange=()=>{stPid=$("stp").value;if(stVs==stPid)stVs="";renderStats()};$("stv").onchange=()=>{stVs=$("stv").value;renderStats()};
 
 /* ===== period recap ===== */
