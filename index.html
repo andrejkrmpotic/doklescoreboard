@@ -209,7 +209,9 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 <div id="pls" style="margin-top:8px"></div>
 <h2 style="margin:16px 0 8px">Upravljanje rezultatima</h2>
 <div class="row"><select id="mg" style="flex:1"><option value="D">Dokle</option><option value="U">Dublje</option></select><select id="mp" style="flex:1"></select></div>
-<div id="msl" style="max-height:320px;overflow:auto;margin-top:6px"></div>
+<div class="row" style="margin-top:8px"><input id="md" type="date" aria-label="Datum" style="flex:1"><button class="btn g" id="mdx">Svi datumi</button></div>
+<p class="mut" style="font-size:13px;margin:8px 0 0">✏️ mijenja samo km / metre. Datum, gradovi i odgovori ostaju isti.</p>
+<div id="msl" style="max-height:360px;overflow:auto;margin-top:6px"></div>
 <div class="row" style="margin-top:10px"><input id="bf" type="date" style="flex:1"><button class="btn g" id="bfb">Obriši sve prije datuma</button></div>
 </details>
 <p style="text-align:center"><a href="#" id="unlock" class="mut">🔒 Admin</a> &nbsp;·&nbsp; <a href="#" id="replay" class="mut">🏆 Ponovi pobjednika</a></p></main>
@@ -512,10 +514,23 @@ function renderNav(){
   $("pbk").disabled=per=="all"||pk(a)<=pk(firstSD());$("pnx").disabled=per=="all"||pk(a)>=pk(lastSD())}
 $("pbk").onclick=()=>shift(-1);$("pnx").onclick=()=>shift(1);
 function renderM(){if(!owner)return;const mp=$("mp"),keep=mp.value;
-  mp.innerHTML=`<option value="">All players</option>`+players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");mp.value=keep;
-  const g=$("mg").value,L=(g=="D"?scores:dscores).filter(s=>!mp.value||s.pid==mp.value).sort((a,b)=>b.sd<a.sd?-1:b.sd>a.sd?1:b.day-a.day).slice(0,100);
-  $("msl").innerHTML=L.map(s=>`<div class="lb" style="padding:5px 0"><div class="nm"><b>${esc(pname(s.pid))}</b><small>${s.sd} · #${s.day}</small></div><div class="val" style="font-size:15px">${g=="D"?s.km+" km":s.depth+" m"}</div><a href="#" ${g=="D"?"data-del":"data-ddel"}="${s.pid}|${s.day}" style="color:#ff8a80;margin-left:10px">✕</a></div>`).join("")||`<div class="mut">Nema rezultata.</div>`}
-$("mg").onchange=renderM;$("mp").onchange=renderM;
+  mp.innerHTML=`<option value="">Svi igrači</option>`+players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");mp.value=keep;
+  const g=$("mg").value,L=(g=="D"?scores:dscores).filter(s=>(!mp.value||s.pid==mp.value)&&(!$("md").value||s.sd==$("md").value)).sort((a,b)=>b.sd<a.sd?-1:b.sd>a.sd?1:b.day-a.day).slice(0,100);
+  $("msl").innerHTML=L.map(s=>`<div class="lb" style="padding:5px 0"><div class="nm"><b>${esc(pname(s.pid))}</b><small>${s.sd} · #${s.day}</small></div><div class="val" style="font-size:15px">${g=="D"?s.km+" km":s.depth+" m"}</div><a href="#" data-ed="${g}|${s.pid}|${s.day}" aria-label="Promijeni" style="margin-left:8px;padding:8px;text-decoration:none">✏️</a><a href="#" ${g=="D"?"data-del":"data-ddel"}="${s.pid}|${s.day}" style="color:#ff8a80;margin-left:4px;padding:8px">✕</a></div>`).join("")||`<div class="mut">Nema rezultata.</div>`}
+$("mg").onchange=renderM;$("mp").onchange=renderM;$("md").onchange=renderM;$("mdx").onclick=()=>{$("md").value="";renderM()};
+/* admin: change only the km / metres of a saved score */
+$("msl").addEventListener("click",e=>{const k=e.target.dataset.ed;if(!k)return;e.preventDefault();
+  const[g,pid,d]=k.split("|"),D=g=="D",day=+d,s=(D?scores:dscores).find(x=>x.pid==pid&&x.day==day);if(!s)return;
+  const old=D?s.km:s.depth,max=D?5000:s.max,u=D?"km":"m",row=e.target.closest(".lb");
+  row.innerHTML=`<form class="row" style="width:100%;flex-wrap:nowrap;align-items:center"><div class="nm" style="flex:1;min-width:0"><b>${esc(pname(pid))}</b><small>${s.sd} · bilo ${old} ${u}</small></div><input type="number" inputmode="numeric" min="0" max="${max}" step="1" required value="${old}" aria-label="${u}" style="width:86px;min-width:0;flex:none"><button class="btn" type="submit" aria-label="Spremi" style="flex:none">✓</button><button class="btn g" type="button" aria-label="Odustani" style="flex:none">✕</button></form>`;
+  const f=row.firstChild,inp=f.querySelector("input"),[ok,no]=f.querySelectorAll("button");inp.focus();inp.select();no.onclick=renderM;
+  f.onsubmit=async ev=>{ev.preventDefault();const v=Number(inp.value);
+    if(inp.value===""||!Number.isInteger(v)||v<0||v>max){alert("Upiši cijeli broj od 0 do "+max+".");return}
+    if(v==old){renderM();return}
+    ok.disabled=true;
+    const{error}=D?await sb.rpc("update_score_km",{p_pass:adminPw,p_player:pid,p_day:day,p_km:v}):await sb.rpc("update_dublje_depth",{p_pass:adminPw,p_player:pid,p_day:day,p_depth:v});
+    if(error){ok.disabled=false;alert("Nije spremljeno: "+error.message);return}
+    load()}});
 $("bfb").onclick=async()=>{const d=$("bf").value;if(!d){alert("Prvo odaberi datum");return}
   if(!confirm("Obrisati SVE rezultate (obje igre) odigrane prije "+d+"? Ovo se ne može poništiti."))return;
   const{data,error}=await sb.rpc("delete_before",{p_pass:adminPw,p_date:d});if(error)alert(error.message);else{alert("Obrisano rezultata: "+data);load()}};
