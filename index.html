@@ -151,6 +151,9 @@ body.dub #win{background:radial-gradient(900px 600px at 50% 25%,#27507a,#050d1a)
 
 <div class="card" id="bulk" hidden><h2>Masovni uvoz iz WhatsAppa</h2>
 <p class="mut" style="margin:0 0 6px;font-size:13px">U grupnom chatu označi poruke s rezultatima dana, kopiraj ih i zalijepi ovdje. Pošiljatelji se prepoznaju po imenu ili po spremljenim nadimcima.</p>
+<div style="font-weight:700;margin:10px 0 4px">Dan rezultata</div>
+<div class="row"><button class="btn g" data-bq="0">Danas</button><button class="btn g" data-bq="-1">Jučer</button><input id="bdt" type="date" aria-label="Dan rezultata" style="flex:1;min-width:130px"></div>
+<p class="mut" id="bdn" style="margin:6px 0 8px;font-size:13px"></p>
 <textarea id="btx" placeholder="[20:15, 3.12.2026] Andrej: Dokle? #31 · 407 km …" style="min-height:140px"></textarea>
 <div class="row" style="margin-top:8px"><button class="btn g" id="bread">Pročitaj poruke</button></div>
 <div id="bpv" style="margin-top:8px"></div>
@@ -345,7 +348,7 @@ $("dt").value=zd();
 $("unlock").onclick=async e=>{e.preventDefault();const pw=prompt("Admin lozinka:");if(!pw)return;
   const{data,error}=await sb.rpc("check_admin",{p_pass:pw});
   if(error||!data){alert("Pogrešna lozinka");return}
-  adminPw=pw;owner=true;$("up").hidden=false;$("bulk").hidden=false;$("adm").hidden=false;await loadAI();all()};
+  adminPw=pw;owner=true;$("up").hidden=false;$("bulk").hidden=false;$("adm").hidden=false;bdUi();await loadAI();all()};
 document.addEventListener("click",async e=>{const d=e.target.dataset.del;if(!d)return;e.preventDefault();
   if(!confirm("Obrisati ovaj rezultat?"))return;const[p,day]=d.split("|");
   const{error}=await sb.rpc("delete_score",{p_pass:adminPw,p_player:p,p_day:+day});if(error)alert(error.message);else load()});
@@ -395,10 +398,25 @@ function matchPlayer(name){const n=nrm(name);if(!n)return"";
   for(const p of players){if(nrm(p.name)==n)return p.id;if(((ainfo[p.id]||{}).aliases||[]).some(a=>nrm(a)==n))return p.id}
   const f=n.split(" ")[0],c=players.filter(p=>nrm(p.name).split(" ")[0]==f);return c.length==1?c[0].id:""}
 const HDR=/^[\s‎‏]*\[?(?:\d{1,2}[:.]\d{2}(?::\d{2})?\s?(?:[AP]M)?,?\s*)?(\d{1,2})([./])\s?(\d{1,2})[./]\s?(\d{2,4})\.?,?\s*(?:\d{1,2}[:.]\d{2}(?::\d{2})?\s?(?:[AP]M)?)?\]?\s*(?:[-–—]\s*)?([^:\n]{1,40}?):\s*(.*)$/i;
+const BRK=/^[\s\u200e\u200f\u202a-\u202e]*\[([^\]]*\d[^\]]*)\]\s*([^:\n]{1,60}?):\s*(.*)$/;
+const DRE=/(\d{1,2})\s?([./-])\s?(\d{1,2})(?:\s?[./-]\s?(\d{4}|\d{2})(?![\d:]))?/;
+const NMR=/^[\s\u200e\u200f~]*([^:\n]{1,60}?)\s*:\s*((?:Dokle\?|DUBLJE).*)$/i;
+function chatDate(d1,sep,d2,yr){const a=+d1,b=+d2,z=n=>String(n).padStart(2,"0"),ok=(d,m)=>m>=1&&m<=12&&d>=1&&d<=31;
+  let o=[[a,b],[b,a]];if(sep=="/"&&yr)o.reverse();o=o.filter(x=>ok(x[0],x[1]));if(!o.length)return null;if(sep!="/"||yr)o=[o[0]];
+  if(yr){const y=+yr<100?+yr+2000:+yr;return y+"-"+z(o[0][1])+"-"+z(o[0][0])}
+  /* no year (Android): take the most recent possible date */
+  const t=zd(),y=+t.slice(0,4);return o.map(([d,m])=>{const f=y+"-"+z(m)+"-"+z(d);return f>t?(y-1)+f.slice(4):f}).sort().pop()}
+function knownName(n){n=nrm(n);return!!n&&players.some(p=>nrm(p.name)==n||((ainfo[p.id]||{}).aliases||[]).some(a=>nrm(a)==n))}
+function chatHead(line){let m;
+  if(m=line.match(BRK)){const q=m[1].match(DRE);return{name:m[2].trim(),date:q?chatDate(q[1],q[2],q[3],q[4]):null,body:m[3]}}
+  if(m=line.match(HDR))return{name:m[5].trim(),date:chatDate(m[1],m[2],m[3],m[4]),body:m[6]};
+  if(m=line.match(NMR))return{name:m[1].trim(),date:null,body:m[2]};
+  if((m=line.match(/^([^:\n]{1,60}):\s*(.*)$/))&&knownName(m[1]))return{name:m[1].trim(),date:null,body:m[2]};
+  if(line.length<=60&&knownName(line))return{name:line.trim(),date:null,body:""};
+  return null}
 function chatMsgs(text){const out=[];let cur=null;
-  for(const line of text.replace(/\r/g,"").split("\n")){const m=line.match(HDR);
-    if(m){let a=+m[1],b=+m[3],y=+m[4],d=a,mo=b;if(y<100)y+=2000;if(m[2]=="/"){d=b;mo=a}if(mo>12&&d<=12)[d,mo]=[mo,d];
-      cur={name:m[5].trim(),date:y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0"),body:m[6]};out.push(cur)}
+  for(const line of text.replace(/\r/g,"").split("\n")){const h=chatHead(line);
+    if(h){cur=h;out.push(cur)}
     else{if(!cur){cur={name:"",date:null,body:""};out.push(cur)}cur.body+="\n"+line}}
   return out}
 function segs(body){const re=/(Dokle\?\s*#\d+|DUBLJE\??\s*#\d+)/gi,idx=[];let m;while((m=re.exec(body)))idx.push(m.index);
@@ -409,8 +427,14 @@ $("bread").onclick=()=>{const rows=[];bskip=0;
     if(r.err){bskip++;return}const pid=matchPlayer(M.name);rows.push({U,name:M.name,pid,auto:!!pid,date:M.date,r,on:true})}));
   const cnt={};rows.forEach(x=>{if(!x.date)return;const k=(x.U?"U":"D")+x.r.day;(cnt[k]=cnt[k]||{})[x.date]=(cnt[k][x.date]||0)+1});
   const mode=k=>{const o=cnt[k];return o?Object.keys(o).sort((a,b)=>o[b]-o[a]||(a<b?-1:1))[0]:null};
-  rows.forEach(x=>{const k=(x.U?"U":"D")+x.r.day,ex=(x.U?dscores:scores).find(s=>s.day==x.r.day);x.date=ex?ex.sd:(mode(k)||zd())});
+  rows.forEach(x=>{const k=(x.U?"U":"D")+x.r.day,ex=(x.U?dscores:scores).find(s=>s.day==x.r.day);x.ad=ex?ex.sd:(mode(k)||zd());x.date=$("bdt").value||x.ad});
   brows=rows;renderBulk()};
+/* one day for the whole paste; empty = detect automatically */
+function setBd(v){$("bdt").value=v;brows.forEach(x=>{x.date=v||x.ad});bdUi();if(brows.length)renderBulk()}
+function bdUi(){const v=$("bdt").value,t=zd();document.querySelectorAll("[data-bq]").forEach(b=>b.classList.toggle("g",v!=addDays(t,+b.dataset.bq)));
+  $("bdn").innerHTML=v?`Svi zalijepljeni rezultati spremaju se pod <b>${esc(fmt(v,{weekday:"long",day:"numeric",month:"long"}))}</b>. <a href="#" id="bda">Poništi</a>`:"Odaberi dan prije lijepljenja. Ako ga ne odabereš, datum se čita iz poruka."}
+$("bdt").onchange=()=>setBd($("bdt").value);
+$("bulk").addEventListener("click",e=>{const q=e.target.dataset.bq;if(q!==undefined)setBd(addDays(zd(),+q));if(e.target.id=="bda"){e.preventDefault();setBd("")}});
 function renderBulk(){const seen=new Set();
   $("bpv").innerHTML=(brows.length?brows.map((x,i)=>{const key=x.pid+(x.U?"U":"D")+x.r.day;
     const dup=!!x.pid&&((x.U?dscores:scores).some(s=>s.pid==x.pid&&s.day==x.r.day)||seen.has(key));if(x.pid)seen.add(key);x.dup=dup;
@@ -419,12 +443,14 @@ function renderBulk(){const seen=new Set();
       <div class="sum"><b>${x.U?"🤿":"🚗"} #${x.r.day} · ${x.U?x.r.depth+" / "+x.r.max+" m":x.r.km+" km"}</b> ${st}<br><small class="mut">${esc(x.name||"pošiljatelj nije pronađen")}</small></div>
       <select data-bp="${i}"><option value="">Igrač…</option>${players.map(p=>`<option value="${p.id}"${p.id==x.pid?" selected":""}>${esc(p.name)}</option>`).join("")}</select>
       <input type="date" data-bd="${i}" value="${esc(x.date||"")}"></div>`}).join(""):`<div class="mut">U tom tekstu nema rezultata.</div>`)
+    +(()=>{const v=$("bdt").value;if(!v)return"";const w=[[0,"Dokle"],[1,"Dublje"]].map(([u,n])=>[n,[...new Set(brows.filter(x=>!!x.U==!!u&&x.date==v).map(x=>"#"+x.r.day))]]).filter(x=>x[1].length>1);
+      return w.length?`<div class="err" style="font-size:13px;margin-top:6px">⚠️ Zalijepljeno je više dana igre (${w.map(x=>x[0]+" "+x[1].join(", ")).join("; ")}), a svi imaju isti datum. Provjeri datume.</div>`:""})()
     +(bskip?`<div class="mut" style="font-size:12px;margin-top:6px">${bskip} poruka preskočeno (nije cjelovit rezultat).</div>`:"");
   const n=brows.filter(x=>x.on&&x.pid&&!x.dup).length;$("bsave").hidden=!brows.length;$("bsave").textContent="Spremi "+n+" "+(n==1?"rezultat":"rezultata")}
 document.addEventListener("change",e=>{const d=e.target.dataset||{};
   if(d.bk!==undefined){brows[+d.bk].on=e.target.checked;renderBulk()}
   if(d.bp!==undefined){const x=brows[+d.bp];x.pid=e.target.value;x.auto=false;if(x.name)brows.forEach(y=>{if(y.name==x.name&&!y.pid){y.pid=x.pid;y.auto=false}});renderBulk()}
-  if(d.bd!==undefined){brows[+d.bd].date=e.target.value}});
+  if(d.bd!==undefined){brows[+d.bd].date=e.target.value;renderBulk()}});
 $("bsave").onclick=async()=>{const m=$("bmsg");m.className="";m.textContent="";const todo=brows.filter(x=>x.on&&x.pid&&!x.dup);if(!todo.length)return;
   $("bsave").disabled=true;let ok=0,al=0;const fail=[];
   for(const x of todo){const r=x.r,dt=x.date||zd();
